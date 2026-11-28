@@ -15,10 +15,11 @@ const base = `http://127.0.0.1:${port}${(process.argv[3] || '').replace(/\/$/, '
 // Each table: its page, its sheet, the row to hide (or the most expensive line), the total that must fall, the
 // columns (header data-k) whose raw values it falls by, or the nth raw figure of the row, and the footer column whose
 // sum must fall by the row's AUD.
-// The trailer's parts list is on the Costs page, or on the trailer's page before it had one.
+// The project cost table and the trailer's parts list are on the Costs page, or on the home and trailer pages before
+// the site had one.
 const cases = [
   {
-    name: 'home page cost table', paths: ['/'], sheet: '[data-sheet-key="project-cost"] > .sheet', row: 'box',
+    name: 'project cost table', paths: ['/costs/', '/'], sheet: '[data-sheet-key="project-cost"] > .sheet', row: 'box',
     total: '[data-sheet-key="project-cost"] tr.row-total td:nth-child(4)', nth: 2, key: 'project-cost',
   },
   {
