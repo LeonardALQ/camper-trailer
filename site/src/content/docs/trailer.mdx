@@ -31,12 +31,12 @@ day on its battery alone. The bikes ride in the <a href={withBase('/ute-garage/'
 trailer has no garage.
 
 - Body: {n(t.body_length)} mm long, {n(P.body_width)} mm wide and {n(P.interior_h)} mm high inside, with a fixed roof.
-- Plate: {n(t.caps.plated)} kg ATM. Fully loaded with growth it weighs {n1(m10.measured)} kg, {n1(Math.abs(m10.margin))} kg {m10.margin >= 0 ? 'under' : 'over'} the {n(m10.measured + m10.margin)} kg design target (MAS-10).
+- Plate: {n(t.caps.plated)} kg ATM, the most the trailer may weigh loaded. Fully loaded with growth it weighs {n1(m10.measured)} kg, {n1(Math.abs(m10.margin))} kg {m10.margin >= 0 ? 'under' : 'over'} the {n(m10.measured + m10.margin)} kg design target (MAS-10).
 - Tare: {n(t.tare_kg)} kg, or {n(tc('TC1').growth.mass_kg)} kg with the growth allowance.
 - Towball: {n(full.nominal.towball_kg)} kg fully loaded, {n1(full.nominal.towball_pct)} % of the trailer's mass, and at most {n(chk('MAS-13').measured)} kg with growth against the truck's {n(tv.limits.towball_rating_kg)} kg (est.).
 - Water: {n(P.water_travel_l)} L of fresh water ride while towing.
 - Power: a {n1(s.autonomy.kwh)} kWh battery at 48 V runs the design hot day for {n1(s.autonomy.hours_new)} h when new and {n1(s.autonomy.hours_end_of_life)} h at end of life, against Leonard's 24 h and 12 h (decision H3).
-- Cost: AUD {n(parts.totals.total_aud)} in parts with contingency. Leonard's own labour is not counted.
+- Cost: AUD {n(parts.totals.total_aud)} in parts with contingency, line by line on the <a href={withBase('/costs/#trailer')}>Costs</a> page. Leonard's own labour is not counted.
 
 <CheckSummary of="trailer" />
 

@@ -256,8 +256,8 @@ def tow_vehicle_page():
            "[VEHICLE.md](https://github.com/LeonardALQ/camper-trailer/blob/main/VEHICLE.md), and every part and paid job is a "
            "line in `data/vehicle/vehicle-parts.yaml`.\n\n",
            f"- Price: AUD {_aud(proj['truck']['purchase_aud'])} near-new, with NSW duty (research report 31).\n"
-           f"- Ford's ratings: {lim['gvm_kg']:,} kg GVM, {lim['rear_axle_kg']:,} kg on the rear axle, "
-           f"{lim['braked_towing_kg']:,} kg braked towing and {lim['gcm_kg']:,} kg GCM.\n"
+           f"- Ford's ratings: {lim['gvm_kg']:,} kg for the loaded truck (GVM), {lim['rear_axle_kg']:,} kg on the rear axle, "
+           f"{lim['braked_towing_kg']:,} kg braked towing and {lim['gcm_kg']:,} kg for the truck and trailer together (GCM).\n"
            f"- Upgrades: AUD {_aud(T['build'])}, or AUD {_aud(T['with_contingency'])} with their allowance, AUD "
            f"{_aud(abs(T['gap']))} {over} Leonard's AUD {_aud(T['budget'])} for them.\n"
            f"- Stages: {data['stages'][0]['id']} to {data['stages'][-1]['id']}, each leaving the truck registered and drivable, "
