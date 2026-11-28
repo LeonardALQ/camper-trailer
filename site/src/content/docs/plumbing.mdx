@@ -12,10 +12,9 @@ import { withBase } from '../../lib/url';
 export const W = s.water;
 
 Research report 21 sized the water system for two people on long stays off-grid. The tanks sit low between the rails
-over the axles, so the towball changes little as the water is used, and the trailer tows with part of its water and
-fills up at camp. Every part is priced in the <a href={withBase('/costs/#trailer')}>trailer's parts list</a>.
+over the axles, so the towball changes little as the water is used. Every part is priced in the <a href={withBase('/costs/#trailer')}>trailer's parts list</a>.
 
-- Fresh: two welded HDPE tanks hold {t.params.water_full_l} L, and at most {t.params.water_travel_l} L ride while towing (decisions H13 and H21).
+- Fresh: two welded HDPE tanks hold {t.params.water_full_l} L, and {t.params.water_travel_l >= t.params.water_full_l ? 'all of it rides' : `at most ${t.params.water_travel_l} L ride`} while towing (decisions H13 and H21).
 - Filling: through a Puretec CR45 filter, by hose or the creek transfer pump, with a chlorine dose.
 - Drinking water: its own tap with a Puretec CR-Z2 filter and an Acuva UV purifier.
 - Hot water: the Truma Combi D 6 E's 10 L boiler through a 50 °C mixing valve.

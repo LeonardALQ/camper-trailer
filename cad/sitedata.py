@@ -251,7 +251,7 @@ def tow_vehicle_page():
            "import Ute from '../../components/Ute.astro';\n"
            "import { withBase } from '../../lib/url';\n\n",
            "The tow vehicle is a near-new Ford Ranger Super Duty single cab chassis, bought rather than rebuilt. Ford's own "
-           "ratings carry the bike box and tow the trailer, so it needs no GVM kit, no GCM revision and no engine work. It "
+           "ratings carry the bike box and tow the trailer, so it needs no GVM kit, no GCM revision and no engine rebuild. It "
            "replaced the LandCruiser VDJ79 rebuild on 22 Nov 2026 (decision H29). The full plan is "
            "[VEHICLE.md](https://github.com/LeonardALQ/camper-trailer/blob/main/VEHICLE.md), and every part and paid job is a "
            "line in `data/vehicle/vehicle-parts.yaml`.\n\n",
