@@ -1,8 +1,9 @@
 // Checks that a reader can hide table rows and that the totals leave them out (src/scripts/sheet.ts): on the home
 // page's cost table and on the trailer's parts list it hides a row with the row's own button, reads that the total
 // fell by that row's raw value, reloads and reads that the row is still hidden, then presses Show all and reads the
-// first total again. Light and dark, 1440 px and 390 px wide. At 1440 px in light it also checks that print shows
-// every row with the build's figures, and that without JavaScript the table is as built.
+// first total again. Light and dark, 1440 px and 390 px wide, by tap on the narrow window. At 1440 px in light it
+// also checks that print shows every row with the build's figures, that Delete hides the focused row and Show one
+// brings it back, and that without JavaScript the table is as built.
 // Usage: node rows-check.mjs [port] [base path, for example /camper-trailer for the GitHub Pages build].
 // Writes ../build/shots/rows-check.json and exits 1 if a check fails.
 import { chromium } from 'playwright';
@@ -156,6 +157,19 @@ for (const c of cases) {
     check('Show all brings the row and the first total back', !back.hidden && back.shown && back.total === first.total
       && back.was === null && back.note === '' && back.stored === null && (!c.foot || back.foot === first.foot),
     { total: back.total, first: first.total, foot: back.foot, stored: back.stored });
+
+    // from the keyboard: Delete on the focused row hides it and moves the focus on, and Show one brings it back
+    if (!touch && v.theme === 'light') {
+      await page.locator(c.sheet).locator(`tr[data-sheet-id="${row.id}"]`).focus();
+      await page.keyboard.press('Delete');
+      const keyed = await read(page, c, row.id);
+      const focus = await page.evaluate(() => document.activeElement?.closest('tr')?.dataset.sheetId ?? null);
+      await page.locator(c.sheet).locator('.sheet-hidden select').selectOption(row.id);
+      const one = await read(page, c, row.id);
+      check('Delete hides the focused row and Show one brings it back', keyed.hidden && keyed.total === hid.total
+        && !!focus && focus !== row.id && !one.hidden && one.shown && one.total === first.total,
+      { after_delete: keyed.total, focus, after_show_one: one.total });
+    }
     check('no script errors', errors.length === 0, { errors });
     results.push(r);
     await context.close();
