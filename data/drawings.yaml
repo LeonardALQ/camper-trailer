@@ -72,6 +72,7 @@ drawings:
       - {rev: BB, date: 2026-11-27, description: "Memo: the masses and the axle group at X 4,491.4 with the cheek fillers", drawn: Kiro, checked: "", approved: ""}
       - {rev: BC, date: 2026-11-27, description: "Memo: the masses and the axle group at X 4,496.7, the grey tank's bearers", drawn: Kiro, checked: "", approved: ""}
       - {rev: BD, date: 2026-11-27, description: "Memo: the masses and the axle group at X 4,493.3, the twin crossmembers", drawn: Kiro, checked: "", approved: ""}
+      - {rev: BE, date: 2026-11-28, description: "Memo: the masses and the axle group at X 4,492.2, the bed's support rails", drawn: Kiro, checked: "", approved: ""}
   - number: CT-002
     title: Mass and centre of gravity
     subtitle: Every load case with growth, the axle window of H17, the CoG in elevation and across
@@ -120,6 +121,7 @@ drawings:
       - {rev: AJ, date: 2026-11-27, description: "Memo: the masses and the axle group at X 4,491.4 with the cheek fillers", drawn: Kiro, checked: "", approved: ""}
       - {rev: AK, date: 2026-11-27, description: "Memo: the masses and the axle group at X 4,496.7, the grey tank's bearers", drawn: Kiro, checked: "", approved: ""}
       - {rev: AL, date: 2026-11-27, description: "Memo: the towball chart with the axle group at X 4,493.3", drawn: Kiro, checked: "", approved: ""}
+      - {rev: AM, date: 2026-11-28, description: "Memo: the towball chart with the axle group at X 4,492.2", drawn: Kiro, checked: "", approved: ""}
   - number: CT-003
     title: Compliance
     subtitle: VSB1 items and the standards with the design figures, operating limits and the plate
@@ -179,6 +181,7 @@ drawings:
       - {rev: AU, date: 2026-11-27, description: "Notice: the coupling a pull point in the recovery rule, its tipping pull", drawn: Kiro, checked: "", approved: ""}
       - {rev: AV, date: 2026-11-27, description: "Notice: the recovery limits at 40, 15 and 15 kN, the coupling's 21.7 kN", drawn: Kiro, checked: "", approved: ""}
       - {rev: AW, date: 2026-11-28, description: "Notice: the recovery limits in nine classes, each within 75 % of its tip", drawn: Kiro, checked: "", approved: ""}
+      - {rev: AX, date: 2026-11-28, description: "Memo: the masses with the bed's support rails, TC2 3,699 kg with growth", drawn: Kiro, checked: "", approved: ""}
   - number: CT-010
     title: Floor plan, bed up and bed down
     subtitle: Day and night plans, walkways, door swings, spaces kept clear and the bed positions
@@ -200,6 +203,7 @@ drawings:
       - {rev: I, date: 2026-11-24, description: "Memo: part names back in their parts, the fills hide the lines (I2-69)", drawn: Kiro, checked: "", approved: ""}
       - {rev: J, date: 2026-11-25, description: "Memo: the laundry outlines break at the LAUNDRY labels they touched", drawn: Kiro, checked: "", approved: ""}
       - {rev: K, date: 2026-11-25, description: "Memo: the notes' continuation lines hang under their text, wrapped by width", drawn: Kiro, checked: "", approved: ""}
+      - {rev: L, date: 2026-11-28, description: "Notice: the lift rails 67 mm wide and the bed's 60 in support rails", drawn: Kiro, checked: "", approved: ""}
   - number: CT-011
     title: Elevations and openings
     subtitle: Kerb, road, front and rear walls with every opening, its position and margins, and the lamps
@@ -233,6 +237,7 @@ drawings:
       - {rev: U, date: 2026-11-27, description: "Memo: the positions with the axle group at X 4,491.4", drawn: Kiro, checked: "", approved: ""}
       - {rev: V, date: 2026-11-27, description: "Memo: the positions with the axle group at X 4,496.7", drawn: Kiro, checked: "", approved: ""}
       - {rev: W, date: 2026-11-27, description: "Memo: the drawing with the axle group at X 4,493.3", drawn: Kiro, checked: "", approved: ""}
+      - {rev: X, date: 2026-11-28, description: "Memo: the drawing with the axle group at X 4,492.2", drawn: Kiro, checked: "", approved: ""}
   - number: CT-012
     title: Sections
     subtitle: Through the bed by day and night, the plinth and bench, the wet room, well and grey tank
@@ -251,6 +256,7 @@ drawings:
       - {rev: F, date: 2026-11-23, description: "Notice: the fresh tanks 5 mm lower, the rear tank's kerb side in (I2-40)", drawn: Kiro, checked: "", approved: ""}
       - {rev: G, date: 2026-11-25, description: "Memo: the notes' continuation lines hang under their text, wrapped by width", drawn: Kiro, checked: "", approved: ""}
       - {rev: H, date: 2026-11-27, description: "Memo: the grey tank on its bearers with its guard hung under it (I2-122)", drawn: Kiro, checked: "", approved: ""}
+      - {rev: I, date: 2026-11-28, description: "Notice: sections A and B cut the bed's support rails (LB-04S)", drawn: Kiro, checked: "", approved: ""}
   - number: CT-013
     title: Window, door and hatch schedule
     subtitle: Every opening with its product, cut-out, clear opening, operation, blind and position
@@ -330,6 +336,7 @@ drawings:
       - {rev: AX, date: 2026-11-27, description: "Memo: the chassis data at revision Z", drawn: Kiro, checked: "", approved: ""}
       - {rev: AY, date: 2026-11-27, description: "Notice: the twin hinge crossmembers and the stations, data revision AA", drawn: Kiro, checked: "", approved: ""}
       - {rev: AZ, date: 2026-11-28, description: "Memo: the chassis data at revision AB", drawn: Kiro, checked: "", approved: ""}
+      - {rev: BA, date: 2026-11-28, description: "Memo: the XT stations with the axle group at X 4,492.2", drawn: Kiro, checked: "", approved: ""}
   - number: CT-102
     title: Drawbar and coupling
     subtitle: Plan, elevation, coupling plate, chain lugs, jockey wheel, front recovery lugs and stone guard
@@ -491,6 +498,7 @@ drawings:
       - {rev: AJ, date: 2026-11-27, description: "Notice: the grey tank on its bearers UF-08B, the stations at X 4,496.7", drawn: Kiro, checked: "", approved: ""}
       - {rev: AK, date: 2026-11-27, description: "Memo: the chassis data at revision Z, the hinge wall from its plate model", drawn: Kiro, checked: "", approved: ""}
       - {rev: AL, date: 2026-11-27, description: "Memo: the stations with the axle group at X 4,493.3, data revision AA", drawn: Kiro, checked: "", approved: ""}
+      - {rev: AM, date: 2026-11-28, description: "Memo: the bed with its 60 in support rails, the axle group at X 4,492.2", drawn: Kiro, checked: "", approved: ""}
   - number: CT-105
     title: Holes for galvanising
     subtitle: Every drain, vent, check and fixing hole by section, the apex cut, the mitre lines and the overlaps' vents
@@ -517,6 +525,7 @@ drawings:
       - {rev: N, date: 2026-11-27, description: "Memo: the chassis data at revision Z", drawn: Kiro, checked: "", approved: ""}
       - {rev: O, date: 2026-11-27, description: "Notice: the twin's drains, vents and four-web bolts, 316 holes", drawn: Kiro, checked: "", approved: ""}
       - {rev: P, date: 2026-11-28, description: "Memo: the chassis data at revision AB", drawn: Kiro, checked: "", approved: ""}
+      - {rev: Q, date: 2026-11-28, description: "Memo: the holes at the XT stations with the axle group at X 4,492.2", drawn: Kiro, checked: "", approved: ""}
   - number: CT-106
     title: XT hinge joint and rear bay shear panel
     subtitle: The kerb-side XT centre joint in plan and section, the rear bay's shear panel and a rail section
@@ -592,6 +601,7 @@ drawings:
       - {rev: J, date: 2026-11-23, description: "Notice: body 640 kg, 714 kg with growth, after I2-31 to I2-36", drawn: Kiro, checked: "", approved: ""}
       - {rev: K, date: 2026-11-24, description: "Memo: labels clear of the medium and heavier lines, leaders added (I2-64)", drawn: Kiro, checked: "", approved: ""}
       - {rev: L, date: 2026-11-25, description: "Memo: the notes' continuation lines hang under their text, wrapped by width", drawn: Kiro, checked: "", approved: ""}
+      - {rev: M, date: 2026-11-28, description: "Memo: the bed's rail screws at 1.5 times the 266 kg bed (BDY-11)", drawn: Kiro, checked: "", approved: ""}
   - number: CT-203
     title: Body insert map
     subtitle: Every fixing line in the floor, the walls and the roof, the mount inserts and the furniture fixings
@@ -622,6 +632,7 @@ drawings:
       - {rev: R, date: 2026-11-27, description: "Memo: the drawing with the axle group at X 4,491.4", drawn: Kiro, checked: "", approved: ""}
       - {rev: S, date: 2026-11-27, description: "Memo: the drawing with the axle group at X 4,496.7", drawn: Kiro, checked: "", approved: ""}
       - {rev: T, date: 2026-11-27, description: "Memo: the body mounts' 7.2 kN worst tension with the twin crossmembers", drawn: Kiro, checked: "", approved: ""}
+      - {rev: U, date: 2026-11-28, description: "Memo: the bed's rails 67 mm wide, 62 in long, the axle group at X 4,492.2", drawn: Kiro, checked: "", approved: ""}
   - number: CT-301
     title: Body to chassis
     subtitle: Mount positions, the bolt and nut-plate detail, isolation and sealing, the twist sharing
@@ -662,6 +673,7 @@ drawings:
       - {rev: AB, date: 2026-11-27, description: "Memo: the XT stations with the axle group at X 4,491.4", drawn: Kiro, checked: "", approved: ""}
       - {rev: AC, date: 2026-11-27, description: "Memo: the XT stations with the axle group at X 4,496.7", drawn: Kiro, checked: "", approved: ""}
       - {rev: AD, date: 2026-11-27, description: "Memo: the XT stations with the axle group at X 4,493.3", drawn: Kiro, checked: "", approved: ""}
+      - {rev: AE, date: 2026-11-28, description: "Memo: the XT stations with the axle group at X 4,492.2", drawn: Kiro, checked: "", approved: ""}
   - number: CT-401
     title: Garage and bed general arrangement
     subtitle: Plan, kerb-side section and section looking forward at partition A
@@ -790,6 +802,7 @@ drawings:
       - {rev: AH, date: 2026-11-27, description: "Memo: the drawing with the axle group at X 4,491.4", drawn: Kiro, checked: "", approved: ""}
       - {rev: AI, date: 2026-11-27, description: "Memo: the drawing with the axle group at X 4,496.7", drawn: Kiro, checked: "", approved: ""}
       - {rev: AJ, date: 2026-11-27, description: "Memo: the drawing with the axle group at X 4,493.3", drawn: Kiro, checked: "", approved: ""}
+      - {rev: AK, date: 2026-11-28, description: "Memo: the drawing with the axle group at X 4,492.2", drawn: Kiro, checked: "", approved: ""}
   - number: CT-603
     title: Floor and wall penetrations
     subtitle: Every gland through the floor, walls and roof, its position, hole, fitting and runs
@@ -822,6 +835,7 @@ drawings:
       - {rev: T, date: 2026-11-26, description: "Notice: the fresh tanks' ends stepped onto their bearers (UF-01B)", drawn: Kiro, checked: "", approved: ""}
       - {rev: U, date: 2026-11-27, description: "Memo: the drawing with the axle group at X 4,491.4", drawn: Kiro, checked: "", approved: ""}
       - {rev: V, date: 2026-11-27, description: "Memo: the drawing with the axle group at X 4,496.7", drawn: Kiro, checked: "", approved: ""}
+      - {rev: W, date: 2026-11-28, description: "Memo: the drawing with the axle group at X 4,492.2", drawn: Kiro, checked: "", approved: ""}
   - number: CT-611
     title: Plumbing schematic
     subtitle: Fill, fresh tanks, pump, filters, cold and hot lines, drains to the grey tank and the dump
@@ -862,6 +876,7 @@ drawings:
       - {rev: AB, date: 2026-11-27, description: "Notice: each fresh tank's net from the layout, 375.4 L in all (I2-120)", drawn: Kiro, checked: "", approved: ""}
       - {rev: AC, date: 2026-11-27, description: "Notice: 370 L of water, the fresh tanks' 374.0 L net and the grey tank", drawn: Kiro, checked: "", approved: ""}
       - {rev: AD, date: 2026-11-27, description: "Memo: the fresh tanks' 374.9 L net with the twin crossmembers", drawn: Kiro, checked: "", approved: ""}
+      - {rev: AE, date: 2026-11-28, description: "Memo: the fresh tanks' 375.2 L net with the axle group at X 4,492.2", drawn: Kiro, checked: "", approved: ""}
   - number: CT-612
     title: Plumbing layout
     subtitle: Tanks, pump cabinet, drains with their falls, the shower well, fill and dump points
@@ -902,6 +917,7 @@ drawings:
       - {rev: AB, date: 2026-11-26, description: "Notice: the front tank 780 mm long between the wider XT crossmembers", drawn: Kiro, checked: "", approved: ""}
       - {rev: AC, date: 2026-11-27, description: "Memo: the drawing with the axle group at X 4,491.4", drawn: Kiro, checked: "", approved: ""}
       - {rev: AD, date: 2026-11-27, description: "Notice: the grey tank on its bearers UF-08B, its guard hung clear (I2-122)", drawn: Kiro, checked: "", approved: ""}
+      - {rev: AE, date: 2026-11-28, description: "Memo: the drawing with the axle group at X 4,492.2", drawn: Kiro, checked: "", approved: ""}
   - number: CT-621
     title: HVAC and ventilation
     subtitle: Split, heat-recovery pairs, extract, towing pressurisation, relief, hood, Combi ducts
