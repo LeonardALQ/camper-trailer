@@ -27,7 +27,7 @@ const m = r.mounts;
 
 {kind === 'summary' && (
   <p>
-    The body weighs {n(bodyKg)} kg, {n(bodyGr)} kg with the growth allowance, on {n(m.bolts)} mounts. With the body bonded
+    The body weighs <span data-v={bodyKg} data-calc-of="body-mass" data-calc-k="kg" data-calc-where="body">{n(bodyKg)}</span> kg, <span data-v={bodyGr} data-calc-of="body-mass" data-calc-k="growth" data-calc-where="body">{n(bodyGr)}</span> kg with the growth allowance, on {n(m.bolts)} mounts. With the body bonded
     together and tied to the chassis at every station, the chassis twists {n(tw.closed.chassis_deg, 3)} degree under the LC5a
     twist case in place of {n(tw.bare_deg, 3)} degree, so the body takes {n(100 * tw.closed.share)} % of it. If the roof joint
     carried no shear, the body would take only {n(100 * tw.open.share)} %. {fails.length === 0

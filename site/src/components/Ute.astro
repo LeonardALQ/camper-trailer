@@ -46,8 +46,8 @@ const drawings = ['CT-701', 'CT-702', 'CT-703', 'CT-704'];
     design towball, {n(r.params.towball_design, 1)} kg, on the ball, at least the trailer's heaviest with growth, {n(ballMax?.measured, 1)} kg
     (MAS-13). The combination is{' '}
     {n(gcm.gcm.sum)} kg against the {n(r.limits.gcm_kg)} kg GCM: the truck with growth and without the ball, plus the trailer's{' '}
-    {n(r.params.trailer_atm)} kg plate (UTE-06 and the trailer's GCM-01, decision H20). The box is {n(d.outside_l_body)} x {n(d.outside_w)} mm outside, {n(d.outside_w_flares)} mm over its rear tub flares, and weighs {n(g.box_kg, 1)} kg
-    empty ({n(g.box_kg_growth, 1)} kg with growth) against report 17's 440 kg. {fails.length === 0
+    {n(r.params.trailer_atm)} kg plate (UTE-06 and the trailer's GCM-01, decision H20). The box is {n(d.outside_l_body)} x {n(d.outside_w)} mm outside, {n(d.outside_w_flares)} mm over its rear tub flares, and weighs <span data-v={g.box_kg} data-calc-of="ute-mass" data-calc-k="kg" data-calc-where="box">{n(g.box_kg, 1)}</span> kg
+    empty (<span data-v={g.box_kg_growth} data-calc-of="ute-mass" data-calc-k="growth" data-calc-where="box">{n(g.box_kg_growth, 1)}</span> kg with growth) against report 17's 440 kg. {fails.length === 0
       ? 'Every fail check passes.' : `${fails.length} checks fail: ${fails.map((x: any) => x.id).join(', ')}.`}
   </p>
 )}

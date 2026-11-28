@@ -51,7 +51,7 @@ const gGrowth = lr(groupRows.map(([, g]) => g.growth_kg));
     across the rear and a fixed roof. The
     tow vehicle is the {tv.name}. With the axle group centre {n(P.axle_x)} mm behind the ball, the trailer carries{' '}
     {n(full.nominal.towball_kg)} kg on the ball fully loaded, {n(full.nominal.towball_pct, 1)} % of its {n(full.nominal.mass_kg)} kg.
-    Its tare is {n(r.tare_kg)} kg, or {n(tc('TC1').growth.mass_kg)} kg with the growth allowance. The heaviest case with growth,{' '}
+    Its tare is <span data-v={r.tare_kg} data-calc-of="trailer-schedule" data-calc-k="kg">{n(r.tare_kg)}</span> kg, or {n(tc('TC1').growth.mass_kg)} kg with the growth allowance. The heaviest case with growth,{' '}
     {heaviest.id}, is {n(heaviest.growth.mass_kg)} kg against the {n(plate)} kg plated ATM, with {n(heaviest.growth.towball_kg)} kg
     on the ball against the ute's {n(tv.limits.towball_rating_kg)} kg (est.). At the heaviest towball the ute's rear axle carries{' '}
     {n(chk('MAS-03').measured)} kg of Ford's {n(tv.limits.rear_axle_kg)} kg rating (MAS-03). The combination is {n(chk('GCM-01').measured)} kg against the
