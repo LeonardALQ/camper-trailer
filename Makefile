@@ -66,6 +66,19 @@ site: drawings check
 serve:
 	$(T) 3600 python3 -m http.server $(PORT) --bind 127.0.0.1 --directory site/dist
 
+# The walkthrough video of the inside (render/, docker/render/) from the build's glb, to site/public/video/. Not part
+# of `all`, since GitHub's site build cannot render it, so the video is committed. A stopped render resumes from the
+# frames in FRAMES. SAMPLES and THREADS (at most 64) pass through to render/video.sh.
+RENDER_IMAGE ?= camper-trailer-render:0.1
+FRAMES       ?= build/render/frames
+.PHONY: video
+video:
+	@test -f build/trailer/trailer.glb || (echo "build/trailer/trailer.glb is missing: run make trailer first"; exit 1)
+	@docker image inspect $(RENDER_IMAGE) >/dev/null 2>&1 || $(T) 1800 docker build -t $(RENDER_IMAGE) docker/render
+	@mkdir -p $(FRAMES)
+	$(T) 14400 docker run --rm --user $(UIDGID) -e HOME=/tmp -e FRAMES=/frames -e SAMPLES -e THRESHOLD -e THREADS \
+	  -v $(CURDIR):/work -v $(abspath $(FRAMES)):/frames -w /work $(RENDER_IMAGE) sh render/video.sh
+
 shots:
 	$(T) 900 docker run --rm --network host --shm-size=1g --user $(UIDGID) -e HOME=/work/.home -e npm_config_cache=/work/.home/.npm \
 	  -v $(CURDIR):/work -w /work/shot mcr.microsoft.com/playwright:v1.63.0-noble \

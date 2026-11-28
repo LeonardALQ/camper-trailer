@@ -13,10 +13,17 @@ const meta = has && fs.existsSync(metaFile) ? JSON.parse(fs.readFileSync(metaFil
 
 {has && (
   <figure class="walkthrough not-content">
-    <video controls preload="metadata" playsinline poster={withBase('/video/walkthrough.jpg')}>
+    <video controls preload="metadata" playsinline width="1920" height="1080"
+      aria-label="A walk into the trailer through the entry door and round the inside"
+      poster={withBase('/video/walkthrough.jpg')}>
       <source src={withBase('/video/walkthrough.mp4')} type="video/mp4" />
     </video>
-    {meta && <figcaption>Rendered from the 3D model at revision {meta.revision} on {meta.date}.</figcaption>}
+    {meta && (
+      <figcaption>
+        A walk in through the entry door and round the inside{meta.duration_s ? `, ${meta.duration_s.toFixed(1)}\u00a0s` : ''}.
+        Rendered from the 3D model at revision {meta.revision} on {meta.date}.
+      </figcaption>
+    )}
   </figure>
 )}
 

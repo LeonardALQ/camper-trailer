@@ -1,0 +1,236 @@
+# Physically based materials for the walkthrough render (render/walkthrough.py). Colours are linear RGB.
+# A mesh takes the first match of: "part id/sub-part" in `parts`, its part id in `parts`, its sub-part name in
+# `subparts`, the first of `keywords` found in its part's material text (build/trailer/trailer.parts.json), its group
+# in `groups`, and last the glTF colour as a satin paint. Each `text` quotes the part's material text it follows.
+# Where the text gives no colour or finish (the laminate's decor, the appliances), the shader is a plain choice for
+# the render only, marked "(render choice)".
+
+bevel_mm: 2.0            # the shader bevel that softens the CAD's sharp edges, camera rays only
+bevel_samples: 2
+
+shaders:
+  gelcoat:        {kind: principled, color: [0.80, 0.80, 0.78], roughness: 0.16, bump: 0.015, bump_scale: 300}
+  gelcoat_wet:    {kind: principled, color: [0.78, 0.79, 0.79], roughness: 0.12, bump: 0.01, bump_scale: 300}
+  vinyl:          {kind: speckle, color: [0.34, 0.31, 0.27], color2: [0.24, 0.22, 0.19], roughness: 0.42, scale: 90, bump: 0.05}
+  laminate_oak:   {kind: wood, color: [0.50, 0.33, 0.18], color2: [0.32, 0.19, 0.09], roughness: 0.32, scale: 6.0}
+  laminate_top:   {kind: speckle, color: [0.10, 0.10, 0.10], color2: [0.035, 0.035, 0.035], roughness: 0.3, scale: 260, bump: 0.02}
+  hpl_desk:       {kind: wood, color: [0.55, 0.38, 0.22], color2: [0.36, 0.23, 0.12], roughness: 0.28, scale: 6.0, axis: y}
+  aluminium:      {kind: principled, color: [0.91, 0.92, 0.92], metallic: 1.0, roughness: 0.32}
+  aluminium_dull: {kind: principled, color: [0.80, 0.81, 0.82], metallic: 1.0, roughness: 0.5, bump: 0.02, bump_scale: 120}
+  anodised:       {kind: principled, color: [0.75, 0.76, 0.77], metallic: 1.0, roughness: 0.22}
+  tread_plate:    {kind: tread, color: [0.85, 0.86, 0.87], metallic: 1.0, roughness: 0.35}
+  stainless:      {kind: principled, color: [0.68, 0.66, 0.63], metallic: 1.0, roughness: 0.22}
+  chrome:         {kind: principled, color: [0.90, 0.90, 0.90], metallic: 1.0, roughness: 0.06}
+  galvanised:     {kind: speckle, color: [0.62, 0.64, 0.65], color2: [0.46, 0.48, 0.5], metallic: 1.0, roughness: 0.45, scale: 18, bump: 0.03}
+  steel_dark:     {kind: principled, color: [0.05, 0.05, 0.055], roughness: 0.45}
+  steel_wheel:    {kind: principled, color: [0.03, 0.03, 0.03], roughness: 0.35, coat: 0.3}
+  rubber:         {kind: principled, color: [0.02, 0.02, 0.02], roughness: 0.75, bump: 0.05, bump_scale: 200}
+  tyre:           {kind: principled, color: [0.018, 0.018, 0.018], roughness: 0.85, bump: 0.08, bump_scale: 150}
+  plastic_white:  {kind: principled, color: [0.82, 0.82, 0.80], roughness: 0.3}
+  plastic_grey:   {kind: principled, color: [0.30, 0.31, 0.32], roughness: 0.45}
+  plastic_light:  {kind: principled, color: [0.62, 0.62, 0.60], roughness: 0.4}
+  plastic_black:  {kind: principled, color: [0.015, 0.015, 0.016], roughness: 0.4}
+  plastic_blue:   {kind: principled, color: [0.01, 0.10, 0.36], roughness: 0.35}
+  enamel_white:   {kind: principled, color: [0.85, 0.85, 0.84], roughness: 0.12, coat: 0.5}
+  black_glass:    {kind: principled, color: [0.008, 0.008, 0.009], roughness: 0.03, coat: 1.0}
+  glass_clear:    {kind: glass, tint: [0.92, 0.94, 0.93], roughness: 0.0}
+  acrylic_grey:   {kind: glass, tint: [0.45, 0.46, 0.46], roughness: 0.0}
+  acrylic_tinted: {kind: glass, tint: [0.28, 0.28, 0.28], roughness: 0.0}
+  acrylic_frosted: {kind: frosted, tint: [0.80, 0.82, 0.82]}
+  mirror:         {kind: principled, color: [0.95, 0.95, 0.95], metallic: 1.0, roughness: 0.01}
+  fabric_mattress: {kind: fabric, color: [0.70, 0.69, 0.66], scale: 400}
+  fabric_quilted: {kind: quilted, color: [0.74, 0.73, 0.70], scale: 9}
+  fabric_dark:    {kind: fabric, color: [0.035, 0.037, 0.04], scale: 300}
+  spacer_mesh:    {kind: fabric, color: [0.06, 0.06, 0.065], scale: 120}
+  blind:          {kind: principled, color: [0.70, 0.70, 0.68], roughness: 0.6}
+  screen:         {kind: screen, color: [0.02, 0.03, 0.04], emission: [0.10, 0.25, 0.40], strength: 1.5}
+  led_green:      {kind: screen, color: [0.01, 0.02, 0.01], emission: [0.1, 1.0, 0.2], strength: 3.0}
+  solar:          {kind: principled, color: [0.01, 0.015, 0.03], roughness: 0.15, coat: 0.6}
+  canopy:         {kind: fabric, color: [0.30, 0.31, 0.30], scale: 200}
+  lamp_red:       {kind: principled, color: [0.5, 0.01, 0.005], roughness: 0.1, coat: 1.0}
+  lamp_amber:     {kind: principled, color: [0.8, 0.3, 0.0], roughness: 0.1, coat: 1.0}
+  lamp_clear:     {kind: principled, color: [0.7, 0.7, 0.7], roughness: 0.05, coat: 1.0}
+  ground:         {kind: ground}
+
+# by part id, or "part id/sub-part name" for one sub-part of a part
+parts:
+  BD-01: {shader: vinyl, text: "vinyl on top outside the wet room"}
+  BD-03.1: {shader: gelcoat, text: "Two 1.5 mm gelcoat GRP skins (Optiplan Polydet)"}
+  BD-03.2: {shader: gelcoat, text: "Two 1.5 mm gelcoat GRP skins (Optiplan Polydet)"}
+  BD-04.1: {shader: gelcoat, text: "Polydet GRP skins"}
+  BD-04.2: {shader: gelcoat, text: "Polydet GRP skins"}
+  BD-02: {shader: gelcoat, text: "Polydet GRP skins"}
+  BD-08: {shader: anodised, text: "Aluminium extrusions"}
+  BD-07/door leaf: {shader: gelcoat, text: "composite panel"}
+  BD-07/door frame: {shader: aluminium_dull, text: "Aluminium frame"}
+  BD-07/tinted window: {shader: acrylic_tinted, text: "tinted acrylic window"}
+  BD-15/door leaf: {shader: gelcoat, text: "composite panel"}
+  BD-15/door frame: {shader: aluminium_dull, text: "Aluminium frame"}
+  BD-15/tinted window: {shader: acrylic_tinted, text: "tinted acrylic window"}
+  WN-04/double acrylic pane: {shader: acrylic_frosted, text: "Double acrylic with frosted film"}
+  BD-13/awning case: {shader: aluminium_dull, text: "Aluminium case"}
+  BD-17: {shader: plastic_white, text: "ABS door and frame"}
+  LB-03/honeycomb panel: {shader: aluminium, text: "0.8 mm top and 0.5 mm bottom aluminium skins"}
+  LB-03/edge channel: {shader: anodised, text: "Aluminium honeycomb sandwich"}
+  LB-02: {shader: spacer_mesh, text: "Polyester 3D spacer mat"}
+  LB-04.1: {shader: steel_dark, text: "Steel C-channel rail, chain and trolley"}
+  LB-04.2: {shader: steel_dark, text: "Steel C-channel rail, chain and trolley"}
+  LB-04.3: {shader: steel_dark, text: "Steel C-channel rail, chain and trolley"}
+  LB-04.4: {shader: steel_dark, text: "Steel C-channel rail, chain and trolley"}
+  LB-04M: {shader: steel_dark, text: "12 V DC gearmotor, steel shaft and chain"}
+  LA-09/desk top: {shader: hpl_desk, text: "25 mm aluminium honeycomb top with HPL facing (decor: render choice)"}
+  LA-09/wall cleat: {shader: aluminium, text: "aluminium angle cleat"}
+  LA-09/leg: {shader: aluminium, text: "two square legs"}
+  LA-09/leg foot: {shader: rubber, text: "(render choice)"}
+  LA-09S/seat: {shader: fabric_dark, text: "polyester seat"}
+  LA-09S/back: {shader: fabric_dark, text: "polyester seat"}
+  LA-09S: {shader: anodised, text: "Aluminium frame"}
+  LA-11T: {shader: laminate_oak, text: "poplar plywood with a laminate finish (decor: render choice)"}
+  LA-11B: {shader: laminate_oak, text: "poplar plywood with a laminate finish (decor: render choice)"}
+  LA-11B/worktop: {shader: laminate_top, text: "laminated worktop (decor: render choice)"}
+  LA-11P: {shader: laminate_oak, text: "poplar plywood with a laminate finish"}
+  LA-11L: {shader: laminate_oak, text: "poplar plywood with a laminate finish"}
+  LA-11E: {shader: laminate_oak, text: "poplar plywood with a laminate finish"}
+  LA-03: {shader: plastic_light, text: "Truma Combi casing (render choice)"}
+  LA-05: {shader: plastic_black, text: "Dometic NRX 130C (render choice)"}
+  LA-05/door: {shader: black_glass, text: "(render choice)"}
+  LA-13: {shader: stainless, text: "Camec 053632 case (render choice)"}
+  LA-13/door: {shader: black_glass, text: "(render choice)"}
+  LA-13/window: {shader: black_glass, text: "(render choice)"}
+  LA-13/control panel: {shader: black_glass, text: "(render choice)"}
+  LA-06: {shader: plastic_grey, text: "Dometic CFX3 (render choice)"}
+  LA-07A: {shader: black_glass, text: "induction hob, glass top"}
+  LA-07B: {shader: stainless, text: "Dometic CVS1350G sink"}
+  LA-07B/glass lid: {shader: acrylic_tinted, text: "with glass lid"}
+  LA-07D: {shader: chrome, text: "single lever mixer"}
+  LA-14F: {shader: aluminium_dull, text: "Aluminium angle frame"}
+  LA-14F/rubber isolator: {shader: rubber, text: "rubber isolators"}
+  LA-14F/deck, 4 mm tread plate: {shader: tread_plate, text: "4 mm tread plate"}
+  LA-02: {shader: enamel_white, text: "Camec top loader (render choice)"}
+  LA-14: {shader: enamel_white, text: "Haier heat pump dryer (render choice)"}
+  EL-02: {shader: aluminium_dull, text: "2 mm 5052 aluminium sheet, sealed"}
+  EL-09: {shader: aluminium_dull, text: "1.5 mm 5052 aluminium sheet"}
+  EL-01: {shader: plastic_grey, text: "Victron Lithium NG (render choice)"}
+  EL-04: {shader: plastic_blue, text: "Victron MultiPlus-II"}
+  EL-05: {shader: plastic_blue, text: "Victron Lynx and MPPTs"}
+  EL-06: {shader: plastic_blue, text: "Victron Lynx Distributor, Cerbo GX"}
+  BD-25: {shader: aluminium_dull, text: "5052 aluminium frames"}
+  AC-01: {shader: plastic_white, text: "Mitsubishi indoor unit (render choice)"}
+  AC-02: {shader: plastic_white, text: "Mitsubishi outdoor unit (render choice)"}
+  VE-07: {shader: stainless, text: "Stainless hood"}
+  VE-07/mesh filter: {shader: aluminium_dull, text: "aluminium mesh filter"}
+  VE-05: {shader: aluminium_dull, text: "Sealed aluminium box"}
+  VE-04: {shader: plastic_black, text: "RESPA-CF2 (render choice)"}
+  WR-01: {shader: gelcoat_wet, text: "GRP laminate with gelcoat"}
+  WR-03: {shader: gelcoat_wet, text: "gelcoat wet face"}
+  WR-04/door leaf: {shader: gelcoat_wet, text: "honeycomb leaf (render choice: gelcoat face like the partition)"}
+  WR-04/door frame: {shader: aluminium_dull, text: "aluminium frame"}
+  WR-04/hinge: {shader: aluminium_dull, text: "hinges"}
+  WR-06: {shader: plastic_white, text: "Thetford C223-CS (render choice)"}
+  WR-07: {shader: gelcoat_wet, text: "GRP bin with a gasketed lid"}
+  WR-08: {shader: plastic_white, text: "Bathroom fittings (render choice)"}
+  WR-08/mirror door: {shader: mirror, text: "mirror"}
+  WR-09: {shader: plastic_white, text: "DauerShower (render choice)"}
+  WR-09/glass front: {shader: black_glass, text: "glass front"}
+  WR-10: {shader: gelcoat_wet, text: "GRP shell"}
+  WR-11: {shader: plastic_grey, text: "40 L tote (render choice)"}
+  WR-02: {shader: stainless, text: "stainless linear grate"}
+  RF-01.1: {shader: solar, text: "polymer laminate over silicon cells"}
+  RF-01.2: {shader: solar, text: "polymer laminate over silicon cells"}
+  RF-01.3: {shader: solar, text: "polymer laminate over silicon cells"}
+  RF-01.4: {shader: solar, text: "polymer laminate over silicon cells"}
+
+# by sub-part name, for every part that has it
+subparts:
+  double acrylic pane: acrylic_grey
+  outer frame: plastic_black
+  frame in the cut-out: plastic_black
+  inner frame: plastic_light
+  blind and fly screen cassette: plastic_light
+  tinted window: acrylic_tinted
+  pleated blind: blind
+  handle, outside: aluminium
+  handle, inside: aluminium
+  hinge: aluminium_dull
+  mattress: fabric_mattress
+  quilted top: fabric_quilted
+  push latch: chrome
+  display: screen
+  screen: screen
+  status lamp: led_green
+  drum window: glass_clear
+  door window: glass_clear
+  door ring: chrome
+  glass top: black_glass
+  cooking zone: black_glass
+  glass lid: acrylic_tinted
+  tyre: tyre
+  tread: tyre
+  rim: steel_wheel
+  disc: steel_wheel
+  rim flange: steel_wheel
+  lens: lamp_clear
+  housing: plastic_black
+  cells: solar
+  laminate border: plastic_black
+  rubber flap: rubber
+  rubber foot: rubber
+  rubber strip: rubber
+  bearer rubber strip: rubber
+  airbag: rubber
+  shock absorber: steel_dark
+  mixer body: chrome
+  mixer lever: chrome
+  bypass mixer: chrome
+  hand shower head: chrome
+  hand shower handle: chrome
+  hose: chrome
+  rail: chrome
+  basin: enamel_white
+  mirror door: mirror
+  cover filter: plastic_white
+  inner cover: plastic_white
+  heater air grille: plastic_black
+  warm-air outlet: plastic_grey
+  control panel: plastic_black
+  control console: plastic_light
+  programme dial: chrome
+  dial: chrome
+  handle: plastic_black
+  lever, living side: aluminium
+  lever, wet room side: aluminium
+  aerator: chrome
+  spout: chrome
+  lever: chrome
+  base: chrome
+  body: plastic_grey
+  front panel: plastic_white
+  outlet vane: plastic_white
+  canopy: stainless
+  duct: aluminium_dull
+  board panel: plastic_grey
+  breaker cover: plastic_grey
+
+# the first phrase found in the part's material text
+keywords:
+  - {match: "hot-dip galvanised", shader: galvanised}
+  - {match: "galvanised", shader: galvanised}
+  - {match: "Zinc-plated", shader: galvanised}
+  - {match: "zinc plated", shader: galvanised}
+  - {match: "Zn-Ni", shader: steel_dark}
+  - {match: "Radial light-truck tyre", shader: tyre}
+  - {match: "Steel wheel", shader: steel_wheel}
+  - {match: "aluminium checker plate", shader: tread_plate}
+  - {match: "aluminium", shader: aluminium_dull}
+  - {match: "Aluminium", shader: aluminium_dull}
+  - {match: "stainless", shader: stainless}
+  - {match: "Stainless", shader: stainless}
+  - {match: "rubber", shader: rubber}
+  - {match: "GRP", shader: gelcoat}
+  - {match: "vinyl canopy", shader: canopy}
+
+groups:
+  Chassis and drawbar: galvanised
+  Running gear: galvanised
+  Under the floor: galvanised
+  Coupling and drawbar fittings: galvanised
