@@ -9,18 +9,35 @@ const port = process.argv[2] || '8791';
 const base = `http://127.0.0.1:${port}${(process.argv[3] || '').replace(/\/$/, '')}`;
 const pages = [
   { path: '/', viewer: false },
+  { path: '/', viewer: false, theme: 'dark' },
   { path: '/ute-garage/', viewer: true },
   { path: '/ute-garage/', viewer: true, theme: 'dark' },
   { path: '/trailer/', viewer: true, cog: 4, off: 5 },
   { path: '/trailer/', viewer: true, theme: 'dark' },
   { path: '/measurements/', viewer: false },
   { path: '/body/', viewer: true },
+  { path: '/chassis/', viewer: true },
   { path: '/tow-vehicle/', viewer: false },
+  { path: '/checks/', viewer: false, off: 4 },
+  { path: '/checks/', viewer: false, theme: 'dark' },
+  { path: '/costs/', viewer: false },
+  { path: '/decisions/', viewer: false },
   { path: '/drawings/', viewer: false },
   { path: '/research/03-bike-restraint-garage/', viewer: false },
   { path: '/research/18-trailer-layout-79/', viewer: false, off: 1 },
   { path: '/research/', viewer: false, off: 1 },
   { path: '/electrical/', viewer: false, off: 3 },
+];
+// Links from before the 28 Nov 2026 restructure, and links into closed sections: each lands where it should, with the
+// section that holds its target open (src/scripts/details.ts).
+const links = [
+  { from: '/trailer/#parts-list', path: '/costs/', open: 'trailer' },
+  { from: '/trailer/#checks', path: '/checks/', open: 'trailer' },
+  { from: '/trailer/#chassis-inputs', path: '/chassis/', open: 'layout-inputs' },
+  { from: '/trailer/#every-line', path: '/trailer/', open: 'every-line' },
+  { from: '/chassis/#checks', path: '/checks/', open: 'trailer' },
+  { from: '/tow-vehicle/#s0-buy-inspect-and-weigh', path: '/tow-vehicle/', open: 's0-buy-inspect-and-weigh' },
+  { from: '/decisions/#21-nov-0019', path: '/decisions/', open: '21-nov-0019' },
 ];
 
 const browser = await chromium.launch({
@@ -211,6 +228,22 @@ for (const p of pages) {
     check('Ctrl+wheel over the model zooms it', y3 === y2 && z3 !== null && z3 !== z1, { scrollY: [y2, y3], zoom: [z1, z3] });
   }
   results.push(r);
+  await page.close();
+}
+for (const l of links) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(base + l.from, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(800);
+  const got = await page.evaluate((id) => {
+    const el = document.getElementById(id);
+    const b = el?.getBoundingClientRect();
+    return { path: location.pathname, hash: location.hash, found: !!el, closed: !!el?.closest('details:not([open])'),
+      top: b ? Math.round(b.top) : null };
+  }, l.open);
+  const path = got.path.replace(/^.*?(\/[^/]+\/)$/, '$1');
+  const ok = path === l.path && got.found && !got.closed && got.top !== null && got.top > -60 && got.top < 900;
+  results.push({ page: l.from, checks: { [`lands on ${l.path}#${l.open}, open and in view`]: { ok, ...got } } });
+  if (!ok) failed += 1;
   await page.close();
 }
 await browser.close();
