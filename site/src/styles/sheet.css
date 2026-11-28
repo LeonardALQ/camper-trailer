@@ -225,7 +225,7 @@
   display: none;
 }
 .sheet-hidden select {
-  max-width: 14rem;
+  max-width: 10rem;
 }
 
 /* Long text: room to read, and two lines in a table that scrolls unless Wrap is on. */

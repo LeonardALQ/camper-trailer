@@ -115,6 +115,15 @@ function valueOf(el: Element | null | undefined): number | null {
   return raw === undefined || raw === '' || !Number.isFinite(Number(raw)) ? null : Number(raw);
 }
 
+// The element holding a cell's raw value: the cell, or the one figure in it with data-v, as a markdown table's cell
+// can hold a span.
+function rawCell(cell: HTMLTableCellElement | null | undefined): HTMLElement | null {
+  if (!cell) return null;
+  if (cell.dataset.v !== undefined) return cell;
+  const inner = cell.querySelector<HTMLElement>(':scope > [data-v]');
+  return inner && cell.children.length === 1 ? inner : null;
+}
+
 // The hidden rows of this page, by table key, in localStorage. Without storage they last for the visit.
 const STORE = `ct-hidden:${location.pathname}`;
 function stored(): Record<string, string[]> {
@@ -297,7 +306,7 @@ class Sheet {
   parse(r: HTMLTableRowElement) {
     this.nums.set(r, this.cols.get(r)!.map((c) => {
       const p = c ? parseNumber(cellText(c)) : null;
-      const v = valueOf(c);
+      const v = valueOf(rawCell(c));
       return p && v !== null ? { ...p, v } : p;
     }));
   }
@@ -364,7 +373,7 @@ class Sheet {
     const own = r.getAttribute(`data-v-${k}`);
     if (own !== null && own !== '' && Number.isFinite(Number(own))) return { el: null, base: Number(own) };
     const c = this.heads.findIndex((th) => th?.dataset.k === k);
-    const cell = c >= 0 ? this.cols.get(r)![c] : null;
+    const cell = c >= 0 ? rawCell(this.cols.get(r)![c]) : null;
     const base = cell?.dataset.v === undefined ? null : Number(cell.dataset.v);
     return base === null || !Number.isFinite(base) || cell!.dataset.v === '' ? null : { el: cell!, base };
   }
@@ -458,6 +467,7 @@ class Sheet {
     );
     this.ui = { filter, count, stat, show3d, msg, hide, note, noteText, one };
     this.root.append(tools, note, this.frame);
+    stat.hidden = !!t.closest('[data-sheet-foot="off"]');
     this.frame.append(t);
     t.classList.add('sheet-table');
     t.setAttribute('role', 'grid');
@@ -791,8 +801,14 @@ class Sheet {
     if (this.hid.size) this.applyFilter();
   }
 
-  massy(): boolean {
-    return this.heads.some((th) => !!th && (th.hasAttribute('data-sheet-mass') || MASSY.test(cellText(th))));
+  // What still counts the hidden rows: the design's own masses and checks, which the build works out from every row.
+  // A table of prices alone feeds no check.
+  design(): string {
+    const heads = this.heads.map(cellText);
+    if (this.heads.some((th) => !!th && (th.hasAttribute('data-sheet-mass') || MASSY.test(cellText(th))))) {
+      return 'The design\'s masses and checks still count them.';
+    }
+    return heads.some((h) => /\bAUD\b/.test(h)) ? '' : 'The design\'s checks still count them.';
   }
 
   // The line above the table: the rows hidden here and in the tables its figures come from.
@@ -803,6 +819,7 @@ class Sheet {
     text.replaceChildren();
     const rows = (k: number) => `${k} ${k === 1 ? 'row' : 'rows'}`;
     if (n) text.append(`${rows(n)} hidden and left out of this table's figures.`);
+    if (n && this.stale.size) text.append(` ${this.stale.size === 1 ? 'Its total row counts' : 'Its total rows count'} every row, so it is out until Show all.`);
     for (const s of from) {
       const name = norm(s.heading?.textContent ?? '') || 'another table';
       const a = document.createElement('a');
@@ -810,7 +827,8 @@ class Sheet {
       a.textContent = name;
       text.append(`${text.childNodes.length ? ' ' : ''}These figures leave out ${rows(s.hid.size)} hidden in `, a, '.');
     }
-    if ((n && this.massy()) || from.some((s) => s.massy())) text.append(' The design\'s masses and checks still count them.');
+    const why = n ? this.design() : from.map((s) => s.design()).find(Boolean) ?? '';
+    if (why) text.append(` ${why}`);
     this.ui.note.hidden = !n && !from.length;
     const one = this.ui.one;
     one.hidden = !n;
@@ -1022,11 +1040,12 @@ function setupCalcs() {
       const rows = (s.members.get(r) ?? []).filter((x) => !x.hasAttribute('data-sheet-nototal'));
       if (kind === 'total') {
         s.cols.get(r)!.forEach((cell, col) => {
-          if (!cell || cell.dataset.v === undefined || cell.dataset.calcOf) return;
-          const list = rows.map((row) => ({ row, el: s.cols.get(row)![col] }))
-            .filter((x) => x.el?.dataset.v !== undefined && valueOf(x.el) !== null)
+          const el = rawCell(cell);
+          if (!el || el.dataset.calcOf) return;
+          const list = rows.map((row) => ({ row, el: rawCell(s.cols.get(row)![col]) }))
+            .filter((x) => valueOf(x.el) !== null)
             .map((x) => ({ sheet: s, row: x.row, el: x.el, base: Number(x.el!.dataset.v) }));
-          const c = calc(cell, list);
+          const c = calc(el, list);
           if (c) calcs.push(c);
         });
       } else {
