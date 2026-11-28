@@ -382,13 +382,11 @@ def ct203(prj, model, bom, checks, reg, dwg):
     sh.rect(ox, oy2, ox + L / k, oy2 + H / k, "thick")
     fz = V["floor_z"]
     bars = []
-    st, ends = b.d["panels"]["wall"]["stiffener"], b.member_ends()
-    for iid in ("LB-04.2", "LB-04.4"):          # the lift bed's hardpoints behind the kerb-side rails (LB-06), at their own size
+    for iid in ("LB-04.2", "LB-04.4"):          # the lift bed's hardpoints behind the kerb-side rails (LB-06)
         rb = lay.find(iid).box
-        xc = (rb[0] + rb[3]) / 2 - V["body_x0"]
-        bar = (ox + (L - xc - st["width"] / 2) / k, oy2 + ends["foot"]["z"] / k, ox + (L - xc + st["width"] / 2) / k, oy2 + ends["head"]["z"] / k)
-        sh.rect(*bar, "fill")
-        bars.append(bar)
+        x0, x1 = ox + (L - (rb[3] - V["body_x0"])) / k, ox + (L - (rb[0] - V["body_x0"])) / k
+        sh.rect(x0, oy2 + (rb[2] - fz) / k, x1, oy2 + (rb[5] - fz) / k, "fill")
+        bars.append((x0, oy2 + (rb[2] - fz) / k, x1, oy2 + (rb[5] - fz) / k))
     # the note between the two hardpoints it names, each line centred between them, the lowest just over their feet
     near, far = sorted(bars)
     room = far[0] - near[2] - 2.0
