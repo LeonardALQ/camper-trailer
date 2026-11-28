@@ -1,219 +1,121 @@
 ---
-title: Whole trailer
-description: The whole trailer for the Ford Ranger Super Duty, the home trailer with a lift bed across the front over the desk, a wet room at the rear, a fixed roof and a 4,420 mm body, the axle position, the towball load in every load case, the checks, the inputs for the chassis design and the priced parts list.
+title: Trailer
+description: The home trailer towed by the Ford Ranger Super Duty, a 4,000 kg off-road trailer with a lift bed over a desk, a kitchen, a laundry, a wet room and off-grid power, with its floor plan, 3D model, key figures and mass schedule.
 tableOfContents: false
 ---
 
 import CadViewer from '../../components/CadViewer.astro';
+import CheckSummary from '../../components/CheckSummary.astro';
 import FloorPlan from '../../components/FloorPlan.astro';
 import Trailer from '../../components/Trailer.astro';
-import TrailerParts from '../../components/TrailerParts.astro';
+import Walkthrough from '../../components/Walkthrough.astro';
 import t from '../../data/generated/trailer.json';
+import s from '../../data/generated/services.json';
 import parts from '../../data/generated/trailer-parts.json';
 import { withBase } from '../../lib/url';
 
 export const n = (v) => Math.round(v).toLocaleString('en-AU');
 export const n1 = (v) => v.toLocaleString('en-AU', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-export const m10 = t.checks.find((c) => c.id === 'MAS-10');
 export const P = t.params;
-export const ch = t.chassis;
 export const tv = t.tow_vehicle;
 export const tc = (id) => t.cases.find((c) => c.id === id);
 export const chk = (id) => t.checks.find((c) => c.id === id);
-export const PT = parts.totals;
+export const m10 = chk('MAS-10');
+export const full = tc('TC2');
 
-The home trailer, revision J. The motorbikes ride in the <a href={withBase('/ute-garage/')}>bike box</a> on the
-<a href={withBase('/tow-vehicle/')}>Ranger Super Duty</a>, so the trailer has no garage. A lift bed spans the front over
-the desk, the kitchen runs along the road side with the battery plinth on the kerb side, a wet room spans the rear,
-and a fixed roof tops the {n(t.body_length)} mm body (decisions H1 to H17). The <a href={withBase('/chassis/')}>chassis</a>
-and the <a href={withBase('/body/')}>body</a> are designed to planning level, and the other systems are blocks with a
-mass. The design document is `TRAILER.md`, and drawing CT-001 is the general arrangement.
+<Walkthrough />
 
-<Trailer kind="summary" />
+The trailer is Leonard's home for long stays off-grid in Australia. He builds it himself and registers it in NSW. It
+carries a lift bed over a desk, a kitchen, a laundry and a wet room in a {n(t.body_length)} mm body, and runs a hot
+day on its battery alone. The bikes ride in the <a href={withBase('/ute-garage/')}>bike box</a> on the truck, so the
+trailer has no garage.
+
+- Body: {n(t.body_length)} mm long, {n(P.body_width)} mm wide and {n(P.interior_h)} mm high inside, with a fixed roof.
+- Plate: {n(t.caps.plated)} kg ATM, the most the trailer may weigh loaded. Fully loaded with growth it weighs {n1(m10.measured)} kg, {n1(Math.abs(m10.margin))} kg {m10.margin >= 0 ? 'under' : 'over'} the {n(m10.measured + m10.margin)} kg design target (MAS-10).
+- Tare: {n(t.tare_kg)} kg, or {n(tc('TC1').growth.mass_kg)} kg with the growth allowance.
+- Towball: {n(full.nominal.towball_kg)} kg fully loaded, {n1(full.nominal.towball_pct)} % of the trailer's mass, and at most {n(chk('MAS-13').measured)} kg with growth against the truck's {n(tv.limits.towball_rating_kg)} kg (est.).
+- Water: {n(P.water_travel_l)} L of fresh water ride while towing.
+- Power: a {n1(s.autonomy.kwh)} kWh battery at 48 V runs the design hot day for {n1(s.autonomy.hours_new)} h when new and {n1(s.autonomy.hours_end_of_life)} h at end of life, against Leonard's 24 h and 12 h (decision H3).
+- Cost: AUD {n(parts.totals.total_aud)} in parts with contingency, line by line on the <a href={withBase('/costs/#trailer')}>Costs</a> page. Leonard's own labour is not counted.
+
+<CheckSummary of="trailer" />
 
 ## Floor plan
 
-Both plans cut the 3D model 1,000 mm above the floor and look down on it. The walls show at their real thickness,
-each part below the cut shows its outline, and the parts above the cut are dashed. Point at a part to see its line
-and name, and click it to select its row in the mass schedule further down. The 3D model below has the same view
-under its Floor plan button.
+The plan cuts the 3D model 1,000 mm above the floor, with the bed up by day and down at night. Point at a part to see
+its name, and click it to find its line in the mass schedule.
 
 <FloorPlan />
 
 ## 3D model
 
-The tree on the left runs by system, from the drawbar and its box to the rear of the body. Each part's name starts
-with its line in the mass schedule, and pointing at any piece of a product names its line. The fit-out, the running
-gear, the drawbar box with the two Honda EU22i, the jockey wheel, the steadies and the spare wheel are their makers'
-products at their published sizes (research report 28). The repo's own code builds each one from its maker's published
-dimensions, with no maker's CAD file, so the shapes are simplified on purpose. Nothing floats: the body stands on the
-bearer strips on the raisers and outriggers, the XT arms hang on their hinge plates under the XT front hinge and centre crossmembers, the fresh tanks' ends stand on steel bearers bolted through the XT crossmembers, the grey tank's on steel bearers bolted through the XT rear shock and rear crossmembers, and the tank guards hang on angles from
-the rails and the XT front hinge crossmember. A check finds every part's support (H27). Each part stands on another, or the data names how it is fixed and
-to what, and the model shows that fixing with room for its bolt or washer. Two parts that run into each other hold
-each other only where one is welded, bonded or let into the other.
+The tree on the left runs by system, from the drawbar to the rear wall. Each part's name starts with its line in the
+mass schedule. The bought products are drawn at their makers' published sizes, simplified, and every part stands on or
+is fixed to another (decision H27).
 
 <CadViewer src={withBase('/models/trailer.json')} height={560} />
 
-The project datum (research report 02) measures X rearward from the ball, Y towards the road side and Z up. It is a
-right-handed frame, so the model shows the real trailer, with the entry door on the kerb side, on the left seen from
-behind.
+## The layout
 
-## The layout and why
+From the front, the drawbar box, the bed zone ({n(t.zones.bed)} mm), the living area ({n(t.zones.living)} mm) and the
+wet room ({n(t.zones.rear)} mm).
 
-From the front: the drawbar with its box, the bed zone ({n(t.zones.bed)} mm), the living area ({n(t.zones.living)} mm)
-and the rear zone ({n(t.zones.rear)} mm), {n(t.zones.interior)} mm inside in all.
+- Drawbar box: the two Honda EU22i generators and the fuel cans, so no fuel rides in the body. The spare wheel stands on the front wall above it.
+- Bed and desk: a queen lift bed spans the front. By day its underside is 1,600 mm up, over the desk and chair. At night it comes down over the desk (decision H1).
+- Living area: the kitchen runs along the road side. The washer and dryer stand on the battery box on the kerb side, and the entry door is in the kerb wall.
+- Wet room: across the rear, with the shower over a floor well, the cassette toilet and its own door in the rear wall.
+- Under the floor: the fresh tanks sit between the rails over the axles and the grey tank in the rear bay, so the towball changes little as the water is used.
 
-- Drawbar box: sealed and vented, {P.dbx_t} mm aluminium, {n(P.dbx_w)} mm wide and {n(P.dbx_h)} mm high on the
-  drawbar members. It holds the two Honda EU22i generators and the petrol and diesel jerry cans, so no fuel rides in
-  the body. The spare wheel stands on the front wall above it, high enough to lift off over the box.
-- Bed and desk: the lift bed spans the front on rails on both side walls. By day its platform's underside is
-  1,600 mm up, over the desk and the chair, and at night it comes down over the desk (BED-01). The rest of its
-  footprint stays empty (H1, H16).
-- Living area: the kitchen runs along the road side, the Combi, fridge and oven in the tower and the hob over the
-  freezer and the sink in the bench. On the kerb side the battery plinth stands 125 mm off the wall with the washer
-  and the dryer on it, and the entry door is in the kerb wall.
-- Partition and wet room: the partition carries the 48 V board at its kerb end and the inverter and the split's
-  indoor unit at its road end. The wet room spans the rear, with the DauerShower over its floor well on the road
-  side, the cassette toilet against the kerb wall, and its own door in the rear wall, hinged on its kerb edge. The
-  split's outdoor unit sits high on the rear wall's road half.
-- Under the floor: the fresh tanks sit between the rails in the suspension bays, their ends on steel bearers bolted
-  through the XT crossmembers, and the grey tank in the rear bay, its ends on steel bearers of its own and its guard
-  hung clear under it, so the towball changes little as the water is used.
+Each system has its own page:
 
-The fixed roof carries the solar panels, and the inside is {n(P.interior_h)} mm high. The floor height follows from the
-running gear (report 06) and the tyre (report 16): the tyre is {n(ch.tyre_d)} mm across, the hubs sit at
-{n(ch.hub_z)} mm and the XT suspension rises 60 mm at full bump, so with {n(ch.tyre_floor_clearance)} mm over the tyre
-the floor underside is at {n(ch.floor_underside_z)} mm and the floor surface at {n(ch.floor_z)} mm. The travel height is
-{n(ch.travel_height)} mm. The <a href={withBase('/decisions/')}>decision record</a> gives the reasons for the layout.
+- <a href={withBase('/body/')}>Body and interior</a>: the bonded panel body, the fit-out and the openings.
+- <a href={withBase('/chassis/')}>Chassis and running gear</a>: the galvanised frame, the air suspension, the wheels and the recovery limits.
+- <a href={withBase('/electrical/')}>Power</a>: the 48 V battery, the solar panels, the generators and the energy budget.
+- <a href={withBase('/plumbing/')}>Water</a>: the tanks, the recirculating shower and how long the water lasts.
+- <a href={withBase('/hvac/')}>Heating and air</a>: the split system, the diesel heater and the filtered fresh air.
 
-## Appliances and equipment
+## Mass and towball
 
-The products come from research reports 13 and 19 to 22. Each line of the mass schedule names its product and source.
+The axle group sits {n(P.axle_x)} mm behind the ball, so every case keeps at least
+{chk('MAS-05').window.pct_min.toFixed(1)} % of its mass on the ball. The growth allowance adds 20 % to an estimate,
+7 % to a calculated mass and nothing to a maker's figure. Mass added later comes off the travel water in 5 L steps, so
+the plate stays (decision H21).
 
-- Wet room: Thetford C223-CS cassette toilet and a DauerShower 2.0 recirculating shower over a sealed floor well.
-- Laundry: Camec Compact RV II 3.5 kg washer and a Haier 7 kg heat pump dryer on the battery plinth.
-- Kitchen: Dometic NRX 130C fridge, Dometic CFX3 55IM freezer, Dometic CVI1525 induction hob, CVS1350G sink and a Camec 28 L convection microwave.
-- Heat and hot water: Truma Combi D 6 E on diesel. Cooling: a Mitsubishi Electric 2.5 kW split system.
-- Power at 48 V: five Victron Lithium NG 51.2 V 100 Ah batteries (25.6 kWh), a MultiPlus-II 48/6k5, two SmartSolar MPPT 150/35, and Orion-Tr converters for the 12 V and 24 V buses.
-- Solar: four Sunman eArc 430 W glass-free panels bonded to the fixed roof.
-- Generators: two Honda EU22i in parallel, in the drawbar box.
+<details id="load-cases">
+<summary>Load cases</summary>
 
-The <a href={withBase('/electrical/')}>Electrical</a>, <a href={withBase('/plumbing/')}>Plumbing and water</a> and
-<a href={withBase('/hvac/')}>HVAC and fresh air</a> pages give each system's drawings, budget and modes.
-
-## Wheels, tyres and spares
-
-The trailer and the ute share one wheel and tyre (report 16), so each spare fits both.
-
-- Wheel: {t.wheel.name}, rated {n(t.wheel.rating_kg)} kg in ROH's fitment table (WHL-01), until ROH confirms it in writing.
-- Tyre: {t.wheel.tyre}.
-- Hubs: {t.wheel.hub}.
-- Offset and track: C/F {n(ch.cf)} mm with ET {n(ch.wheel_offset)} puts each wheel {n(ch.cf - ch.wheel_offset)} mm outside its rail, inside Cruisemaster's 200 mm limit, for a {n(ch.track)} mm track on the {n(ch.rail_outer_width)} mm rails.
-- Trailer spare: a fifth wheel and tyre on the body's front wall above the drawbar, centred across the trailer. The truck's 8-stud 18 in wheels share nothing with the trailer's, so each carries its own spare.
-
-## Water and the towball
-
-The trailer tows with at most {n(P.water_travel_l)} L of fresh and grey water and fills its tanks at camp (decisions
-H13 and H21). Fully loaded with growth, in {m10.governing.split(' ')[0]}, it weighs {n1(m10.measured)} kg,
-{n1(Math.abs(m10.margin))} kg {m10.margin >= 0 ? 'under' : 'over'} the {n(m10.measured + m10.margin)} kg design target (MAS-10).
-Decision H21 takes mass added later off the travel water in 5 L steps, so the target and the plate stay. There is no
-water tank in the ute and no ballast. The axle group centre is {n(P.axle_x)} mm behind the ball,
-solved so that {t.target_why}.
-
-## Load cases
-
-Mass in kg and the centre of gravity in mm, in the project datum. The towball load comes from moments about the axle
-group centre (MASS-04). The plate margin is against the {n(t.caps.plated)} kg plated ATM. The last three columns add
-the growth allowance from report 02 (MASS-06): 20 % on an estimate, 7 % on a calculated mass and nothing on a maker's
-figure.
+Mass in kg and the centre of gravity in mm from the ball. The towball load comes from moments about the axle group
+centre, and the plate margin is against the {n(t.caps.plated)} kg plate. The last three columns add the growth allowance.
 
 <Trailer kind="cases" />
 
-## The ute and the combination
+</details>
 
-The ute is the {tv.name}. Its limits come from the ute model on the <a href={withBase('/ute-garage/')}>Bike box</a> page.
-
-- Towball: decision H17 sets the design range. Every case keeps at least {chk('MAS-05').window.pct_min.toFixed(1)} % of its mass on the ball (MAS-12), and the heaviest towball with growth stays at or under {n(chk('MAS-05').window.ball_max.kg)} kg (MAS-13), inside the Super Duty's {n(tv.limits.towball_rating_kg)} kg (est.). At that ball the ute's rear axle carries {n(chk('MAS-03').measured)} kg of Ford's {n(tv.limits.rear_axle_kg)} kg rating (MAS-03).
-- GCM: the ute's {tv.gcm_case} case with growth ({n(tv.ute_kg_growth)} kg) plus the {n(t.caps.plated)} kg plate is {n(chk('GCM-01').gcm.sum)} kg against Ford's {n(tv.limits.gcm_kg)} kg GCM (GCM-01, decision H20), with no revision and no fallback.
-- Coupling height: the ute's ball is {n(ch.coupling_z)} mm high laden (UTE-01), and the drawbar drop is solved from it.
-- Jack-knife: the ute's bike box overhangs the ball by {n(ch.sweep.body_overhang_mm)} mm. At 90 degrees it sweeps a radius of {ch.sweep.radius_mm.toLocaleString("en-AU", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mm from the ball. JK-01 keeps the trailer's front parts at least 100 mm outside that sweep, and JK-02 keeps the parts inside it at least 50 mm below the box's underside at Z {n(ch.sweep.underside_z)}.
-
-## Checks
-
-The trailer is registered in NSW. The examiner caps GTM at the lowest of the tyre, coupling, chain and brake ratings
-({n(t.caps.gtm)} kg here) and ATM at the lower of the coupling and chain ratings ({n(t.caps.atm)} kg). The plate is
-{n(t.caps.plated)} kg (decision H2, amended 23 Nov 2026 from 3,500 kg), inside the Ranger Super Duty's 4,500 kg braked towing and the DO45's 4,500 kg, and fully loaded with growth the trailer stays at least 100 kg under it (MAS-10). Over 3.5 t the chains are grade 80 to AS 2321 and the coupling is rated by its D and V values (COU-01). A failed check shows in red. Limits are never
-changed to pass a check, and a part that fails is resized.
-
-<Trailer kind="checks" />
-
-## Chassis inputs
-
-The figures the layout gives the chassis and takes from it. The <a href={withBase('/chassis/')}>Chassis</a> page has the
-members, the frame analysis, the checks and the drawings.
-
-<Trailer kind="chassis" />
-
-### Crossmembers
-
-<Trailer kind="crossmembers" />
-
-Every station has an outrigger each side at raiser height, including the XT centre and rear shock stations over
-the axles. The tyre swings beside the rails and below those outriggers on its trailing arm. FIT-05 swings each tyre
-and each arm through the full travel and keeps them {chk('FIT-05').limit.replace('>= ', '')}: {chk('FIT-05').detail}.
-
-## Mass schedule
-
-### Tare by group
+<details id="tare-by-group">
+<summary>Tare by group</summary>
 
 <Trailer kind="groups" />
 
-### The least certain masses
+</details>
 
-The estimate lines with the largest growth allowance, and how far each moves the fully loaded towball if it is 20 %
-heavier.
+<details id="the-least-certain-masses">
+<summary>The least certain masses</summary>
+
+The estimates with the largest growth allowance, and how far each moves the fully loaded towball if it is 20 % heavier.
 
 <Trailer kind="uncertain" />
 
-### Every line
+</details>
 
-Each line with its source, maturity and the load cases it is aboard in (MASS-01, MASS-02). Prices are in the parts
-list. On Sum, the footer gives the selected lines' mass and their centre of gravity.
+<details id="every-line">
+<summary>Mass schedule, every line</summary>
+
+Each line with its source, maturity and the load cases it is aboard in. Select rows and the footer gives their mass
+and centre of gravity.
 
 <Trailer kind="schedule" />
 
-## Parts list
+</details>
 
-Every part, in AUD including GST, with the installation, compliance, freight and consumables to build the trailer and
-register it in NSW. Leonard builds it himself, so the list hires no labour and has one total. Each line of the mass schedule carries its own price, and the chassis steel, bought
-in 8 m lengths, is shared by mass over the members it covers. The basis is listing (a published price), quote, rate
-(a published rate times a quantity) or estimate, with the date checked and the source. Foreign prices are converted
-at 1 USD = 1.55 AUD, 1 EUR = 1.68 AUD and 1 GBP = 1.98 AUD. The part cards in the 3D model show each price.
-
-<TrailerParts kind="totals" />
-
-{PT.contingency_why} {PT.labour_why} Leonard's own time is outside every figure.
-
-<TrailerParts kind="notin" />
-
-### Totals by group
-
-<TrailerParts kind="groups" />
-
-### Where to save
-
-Each option is the lines it removes, with their contingency, less what replaces them, and its share of the total.
-Options that share lines overlap, so they do not add up. A negative figure costs more. `TRAILER.md` explains each one.
-
-<TrailerParts kind="savings" />
-
-### The largest lines
-
-<TrailerParts kind="biggest" />
-
-### Every priced line
-
-Select rows to total them in the footer, or sort and filter by group or basis. A line made of several bought parts
-lists each with its own price and basis.
-
-<TrailerParts kind="lines" />
+The engineering record is <a href="https://github.com/LeonardALQ/camper-trailer/blob/main/TRAILER.md">TRAILER.md</a>,
+and drawing CT-001 is the general arrangement.

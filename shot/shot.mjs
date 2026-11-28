@@ -8,25 +8,34 @@ const base = `http://127.0.0.1:${port}`;
 const out = '../build/shots';
 fs.mkdirSync(out, { recursive: true });
 
+// The pages as restructured on 28 Nov 2026: each page's sections are its h2 headings, the detail in closed sections.
 const jobs = [
   { path: '/', name: 'home', full: true },
-  { path: '/trailer/', name: 'trailer', viewer: true, full: true, sections: ['load-cases', 'checks', 'chassis-inputs'] },
+  { path: '/', name: 'home-dark', full: true, theme: 'dark' },
+  { path: '/trailer/', name: 'trailer', viewer: true, full: true, sections: ['the-layout', 'mass-and-towball'] },
   { path: '/measurements/', name: 'measurements', full: true },
   { path: '/measurements/', name: 'measurements-dark', full: true, theme: 'dark' },
-  { path: '/trailer/', name: 'trailer-dark', viewer: true, full: true, theme: 'dark', sections: ['load-cases', 'checks'] },
-  { path: '/body/', name: 'body', viewer: true, full: true, sections: ['checks', 'panels', 'mass'] },
-  { path: '/body/', name: 'body-inside', viewer: true, nth: 1 },
+  { path: '/trailer/', name: 'trailer-dark', viewer: true, full: true, theme: 'dark', sections: ['mass-and-towball'] },
+  // the body page's viewers: the fit-out by day (0) and at night (1), then the body outside (2)
+  { path: '/body/', name: 'body', viewer: true, full: true, sections: ['fit-out', 'engineering-detail'] },
+  { path: '/body/', name: 'body-outside', viewer: true, nth: 2 },
   // the fit-out with the body's panels hidden (H27): bed up and bed down, then into the wet room and the laundry
-  { path: '/body/', name: 'body-fitout-day', viewer: true, nth: 1, look: { hide: ['/ASM-BD/Body'] } },
-  { path: '/body/', name: 'body-fitout-night', viewer: true, nth: 2, look: { hide: ['/ASM-BD/Body'] } },
-  { path: '/body/', name: 'body-wet-room', viewer: true, nth: 1,
+  { path: '/body/', name: 'body-fitout-day', viewer: true, nth: 0, look: { hide: ['/ASM-BD/Body'] } },
+  { path: '/body/', name: 'body-fitout-night', viewer: true, nth: 1, look: { hide: ['/ASM-BD/Body'] } },
+  { path: '/body/', name: 'body-wet-room', viewer: true, nth: 0,
     look: { hide: ['/ASM-BD/Body'], target: [5700, 0, 1500], from: [3200, -2400, 2200], zoom: 2.4 } },
-  { path: '/body/', name: 'body-laundry', viewer: true, nth: 1,
+  { path: '/body/', name: 'body-laundry', viewer: true, nth: 0,
     look: { hide: ['/ASM-BD/Body'], target: [4650, -650, 1500], from: [-600, 2200, 3500], zoom: 2.4 } },
-  { path: '/ute-garage/', name: 'ute-garage', viewer: true, full: true, sections: ['checks', 'mass'] },
+  { path: '/ute-garage/', name: 'ute-garage', viewer: true, full: true, sections: ['how-it-is-built', 'engineering-detail'] },
   { path: '/ute-garage/', name: 'ute-garage-loading', viewer: true, nth: 1 },
-  { path: '/electrical/', name: 'electrical', viewer: true, full: true, sections: ['cable-schedule', 'services-checks'] },
-  { path: '/plumbing/', name: 'plumbing', viewer: true, full: true, sections: ['pipe-schedule'] },
+  { path: '/electrical/', name: 'electrical', viewer: true, full: true, sections: ['energy-budget', 'recharge'] },
+  { path: '/plumbing/', name: 'plumbing', viewer: true, full: true, sections: ['water-budget'] },
+  { path: '/hvac/', name: 'hvac', full: true },
+  { path: '/chassis/', name: 'chassis', viewer: true, full: true, sections: ['recovery-limits'] },
+  { path: '/checks/', name: 'checks', full: true },
+  { path: '/checks/', name: 'checks-dark', full: true, theme: 'dark' },
+  { path: '/costs/', name: 'costs', full: true },
+  { path: '/decisions/', name: 'decisions', full: true },
   // the frame's holes for galvanising in the Chassis page's viewer, close on the XT rear shock crossmember's plate vents (I2-89)
   { path: '/chassis/', name: 'chassis-holes', viewer: true, look: { target: [5300, -560, 670], from: [-900, 500, 700], zoom: 7 } },
   // the XT kit between the rails where Cruisemaster's sheets put it, from below the road side: hinges, airbags, shocks (I2-97)
@@ -42,8 +51,8 @@ const jobs = [
   { path: '/trailer/', name: 'trailer-floorplan', el: '.fp', probe: 'LA-02' },
   { path: '/trailer/', name: 'trailer-floorplan-dark', el: '.fp', theme: 'dark' },
   { path: '/trailer/', name: 'trailer-plan-view', viewer: true, plan: true },
-  { path: '/body/', name: 'body-inside-plan-view', viewer: true, nth: 1, plan: true },
-  { path: '/body/', name: 'body-inside-night-plan-view', viewer: true, nth: 2, plan: true },
+  { path: '/body/', name: 'body-inside-plan-view', viewer: true, nth: 0, plan: true },
+  { path: '/body/', name: 'body-inside-night-plan-view', viewer: true, nth: 1, plan: true },
 ];
 const browser = await chromium.launch({
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],

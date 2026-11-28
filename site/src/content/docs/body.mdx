@@ -1,42 +1,35 @@
 ---
-title: Body
-description: The body of the home trailer, towed by the Ford Ranger Super Duty, to planning level, with its fixed roof, 3D model, checks, panel schedule, mass lines and openings.
+title: Body and interior
+description: The home trailer's body of bonded sandwich panels with its fixed roof, and the fit-out inside it, the lift bed, desk, kitchen, laundry and wet room, with 3D models by day and at night.
 ---
 
-import CadViewer from '../../components/CadViewer.astro';
 import Body from '../../components/Body.astro';
+import CadViewer from '../../components/CadViewer.astro';
+import CheckSummary from '../../components/CheckSummary.astro';
+import b from '../../data/generated/body.json';
 import t from '../../data/generated/trailer.json';
 import { withBase } from '../../lib/url';
 
 export const n = (v) => Math.round(v).toLocaleString('en-AU');
+export const kg = (sys) => t.schedule.filter((x) => x.system === sys).reduce((a, x) => a + x.mass_kg, 0);
 
-A box of bonded sandwich panels on the chassis, {n(t.body_length)} mm long and {n(t.params.body_width)} mm wide. Each
-panel is two thin glass-fibre skins bonded to a light foam core: the floor is 30 mm with woven-roving skins on PVC
-foam, the walls 35 mm with gelcoat skins on XPS foam, and the fixed roof 40 mm of the same kind, bonded to the walls
-and carrying the four solar panels. Aluminium extrusions join every panel edge. The body bolts to the chassis at every
-station with 32 M12 bolts into welded nut plates on the raisers, and is not bonded to the steel. The design is
-`BODY.md` revision C, from research report 12.
+The body is a box of bonded sandwich panels, thin glass-fibre skins on a light foam core, joined by aluminium
+extrusions at every edge. It bolts to the chassis and is not bonded to the steel. The
+fixed roof carries the solar panels and is bonded to the walls, which makes the box stiff enough to take most of the
+frame's twist.
 
-A planning-level proposal for the engineer to check.
+- Size: {n(t.body_length)} mm long and {n(t.params.body_width)} mm wide outside, {n(t.params.interior_h)} mm high inside.
+- Panels: the floor 30 mm, the walls 35 mm and the roof 40 mm thick.
+- Mass: {n(kg('body'))} kg for the shell, its openings and fittings.
+- Mounts: {n(b.mounts.bolts)} M12 bolts into nut plates welded on the chassis.
 
-<Body kind="summary" />
+<CheckSummary of="body" />
 
-## 3D model
+## Inside
 
-The body as it travels, with the four solar panels bonded to the roof and the awning's case on its brackets. The tree
-on the left lists every panel, opening and fitting. The windows and doors are the Dometic S4 and Aussie Traveller DC
-products in their cut-outs, with their frames, panes, blinds and handles.
-
-<CadViewer src={withBase('/models/body.json')} height={520} />
-
-### Inside
-
-The same body fitted out, in the day and travel position with the bed raised. Every appliance is its maker's product
-at its published size, and every part stands on, hangs from or is fixed to something that is modelled, the way its
-maker's guide or a cabinet maker would fix it (H27, research report 28). The bed's platform lies on the HappiJac kit's
-support rails, the desk stands on its wall cleat and two legs, the washer and dryer stand on the machine base over the
-battery box, the toilet and the grey tote stand on the wet room's tray, and the fridge, oven and RESPA stand on the
-tower's shelves. Hide the Body group in the tree to see the fit-out, and point at any part to see its line.
+By day the bed is raised and the desk and chairs are out. Every appliance is its maker's product at its published
+size, standing on or fixed to something modelled, the way its maker's guide or a cabinet maker would fix it. Hide the
+Body group in the tree to see the fit-out, and point at any part to see its line.
 
 <CadViewer src={withBase('/models/body-inside.json')} height={520} />
 
@@ -44,42 +37,69 @@ At night the bed comes down on its lift rails over the desk, and the chairs are 
 
 <CadViewer src={withBase('/models/body-inside-night.json')} height={520} />
 
-The whole trailer, with the body in place, is on the <a href={withBase('/trailer/')}>Whole trailer</a> page.
+## Fit-out
 
-## Panels
+- Bed: a queen mattress on a HappiJac four-rail electric lift, over a 1.2 m desk (decisions H1 and H16).
+- Kitchen: a Dometic NRX 130C fridge, a CFX3 55IM freezer, a CVI1525 induction hob, a CVS1350G sink and a Camec 28 L convection microwave as the oven. No LPG (decision H5).
+- Laundry: a Camec Compact RV II 3.5 kg washer and a Haier 7 kg heat-pump dryer on the battery box.
+- Wet room: a DauerShower 2.0 recirculating shower over a sealed floor well and a Thetford C223-CS cassette toilet (decision H4).
+- Windows and doors: four windows and the glass in both doors, all with built-in blackout blinds (decisions H8 and H15).
+
+## Outside
+
+The body as it travels, with the four solar panels on the roof and the awning's case on its brackets.
+
+<CadViewer src={withBase('/models/body.json')} height={520} />
+
+## Engineering detail
+
+The engineering record is <a href="https://github.com/LeonardALQ/camper-trailer/blob/main/BODY.md">BODY.md</a>, from
+research report 12. It is a planning-level proposal for the engineer to check.
+
+<details id="panels">
+<summary>Panels</summary>
 
 D is the bending stiffness and S the shear stiffness per metre width. Wrinkling is the stress at which a compressed
 skin buckles into the core.
 
 <Body kind="panels" />
 
-## Mass
+</details>
+
+<details id="mass">
+<summary>Mass lines</summary>
 
 Each line lists its parts with their basis. A maker's figure carries no growth allowance, a calculated mass 7 % and an
 estimate 20 %.
 
 <Body kind="mass" />
 
-## Checks
+</details>
 
-Strength, insert, joint and spacing checks fail the build if they miss. Deflections and the twist share are reported.
+<details id="twist-sharing">
+<summary>Twist sharing</summary>
 
-<Body kind="checks" />
+<Body kind="summary" />
 
-### Twist sharing
-
-The frame model takes the body as a torsion box tied to the chassis at every station. With the roof bonded to the
-walls the box is closed and takes almost all the twist. The chassis checks stay on the bare frame, so they hold if the
-body mounts loosen.
+The frame model takes the body as a torsion box tied to the chassis at every station. The chassis checks stay on the
+bare frame, so they hold if the body mounts loosen.
 
 <Body kind="twist" />
 
-### Body mounts
+</details>
+
+<details id="body-mounts">
+<summary>Body mounts</summary>
 
 <Body kind="mounts" />
 
-## Openings
+</details>
+
+<details id="openings">
+<summary>Openings</summary>
 
 Along the wall is measured from the body front for the side walls, and across from the centreline for the end walls.
 
 <Body kind="openings" />
+
+</details>

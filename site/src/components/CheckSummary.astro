@@ -1,0 +1,39 @@
+---
+// One line for a part's design checks: how many pass, fail or are reported only, with a link to the Checks page,
+// which lists every check. The same data as the check tables: the trailer's checks in trailer.json (the chassis's
+// are those of type chassis and FIT-05, the body's those of type body, the services' those of type services), the
+// lamps' in services.json, the truck's and the bike box's in ute.json.
+import t from '../data/generated/trailer.json';
+import s from '../data/generated/services.json';
+import u from '../data/generated/ute.json';
+import { withBase } from '../lib/url';
+
+interface Props {
+  of: 'trailer' | 'chassis' | 'body' | 'services' | 'lamps' | 'truck' | 'box';
+  // false on the Checks page itself
+  link?: boolean;
+}
+const { of, link = true } = Astro.props;
+const tr: any = t;
+const ut: any = u;
+const list: any[] = {
+  trailer: tr.checks,
+  chassis: tr.checks.filter((x: any) => x.type.startsWith('chassis') || x.id === 'FIT-05'),
+  body: tr.checks.filter((x: any) => x.type.startsWith('body')),
+  services: tr.checks.filter((x: any) => x.type === 'services'),
+  lamps: (s as any).lamps.checks.map((x: any) => ({ ...x, severity: 'fail' })),
+  truck: ut.checks,
+  box: ut.garage.checks,
+}[of];
+const anchor = { lamps: 'lamps-and-reflectors', truck: 'truck', box: 'bike-box' }[of as string] ?? 'trailer';
+const pass = list.filter((x) => x.ok).length;
+const fail = list.filter((x) => !x.ok && x.severity === 'fail');
+const report = list.filter((x) => !x.ok && x.severity !== 'fail');
+const ids = (a: any[]) => a.map((x) => x.id).join(', ');
+const line = [`${list.length} checks: ${pass} pass`, fail.length ? `${fail.length} fail (${ids(fail)})` : 'none fail',
+  ...(report.length ? [`${report.length} reported only (${ids(report)})`] : [])].join(', ');
+---
+
+<p class="check-summary">
+  {line}.{link && <> Every check, with its limit and result, is on the <a href={withBase(`/checks/#${anchor}`)}>Checks page</a>.</>}
+</p>

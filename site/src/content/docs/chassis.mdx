@@ -1,14 +1,105 @@
 ---
-title: Chassis
-description: The chassis and drawbar of the home trailer, plated at 4,000 kg behind the Ford Ranger Super Duty, to planning level, with its frame analysis, checks, member schedule and drawings.
+title: Chassis and running gear
+description: The home trailer's galvanised ladder frame and A-frame drawbar on Cruisemaster XT air suspension, plated at 4,000 kg, with its recovery limits, 3D model, drawings, member schedule and frame analysis.
 ---
 
 import CadViewer from '../../components/CadViewer.astro';
 import Chassis from '../../components/Chassis.astro';
+import CheckSummary from '../../components/CheckSummary.astro';
+import Trailer from '../../components/Trailer.astro';
+import cj from '../../data/generated/chassis.json';
 import t from '../../data/generated/trailer.json';
 import { withBase } from '../../lib/url';
 
 export const n = (v) => Math.round(v).toLocaleString('en-AU');
+export const ch = t.chassis;
+export const chk = (id) => t.checks.find((c) => c.id === id);
+export const lcs = ['LC1', 'LC2', 'LC3', 'LC4', 'LC5a', 'LC5b', 'LC6', 'LC6b', 'LC8a', 'LC8b'];
+export const worst = lcs.reduce((a, b) => (cj.results.governing[b].util > cj.results.governing[a].util ? b : a));
+export const gw = cj.results.governing[worst];
+
+The chassis is a galvanised steel ladder frame with an A-frame drawbar. Each side is a main rail with a raiser welded
+along it, so the two bend as one deep section and lift the floor above the tyres. Crossmembers and outriggers carry
+the body at eight stations, and the drawbar carries the box with the generators and the fuel cans. It is designed to
+planning level for the engineer to check, and the drawings are drafts, not for construction.
+
+- Rails: RHS 150 x 50 x 4 C450L0 main rails with RHS 127 x 51 x 3.5 C350L0 raisers, {n(ch.rail_length)} mm long, the full length of the body.
+- Drawbar: an A-frame of RHS 150 x 50 x 6, {n(ch.drawbar_length)} mm from the ball to the body, with a Cruisemaster DO45 Plus coupling and 8 mm grade 80 chains.
+- Mass: {n(cj.steel_kg)} kg of steel, {n(cj.galvanising.mass_kg)} kg of zinc and {n(cj.bought_kg)} kg of bought parts.
+- Strength: every case is checked at the {n(t.caps.plated)} kg plate. The most loaded member, {gw.member}, works at {gw.util.toFixed(2)} of its limit in load case {worst}.
+- Welds: SP to AS/NZS 1554.1, and the whole frame is hot-dip galvanised after welding.
+
+<CheckSummary of="chassis" />
+
+## Running gear
+
+Cruisemaster's XT Freestyle Air independent suspension, built for 4,500 kg, carries the trailer on two axles
+{n(ch.axle_spacing)} mm apart, the axle group centre {n(ch.axle_x)} mm behind the ball. The truck's 8-stud 18 in wheels share
+nothing with the trailer's, so each carries its own spare.
+
+- Wheel: {t.wheel.name}, rated {n(t.wheel.rating_kg)} kg in ROH's fitment table (WHL-01).
+- Tyre: {t.wheel.tyre}.
+- Hubs and brakes: {t.wheel.hub}.
+- Track: {n(ch.track)} mm, each wheel {n(ch.cf - ch.wheel_offset)} mm outside its rail, inside Cruisemaster's 200 mm limit (decision H22).
+- Spare: one more wheel and tyre on the body's front wall above the drawbar.
+
+## Recovery limits
+
+Pull only at a front lug or a rear tongue within 30 degrees of the trailer's line sideways, or at the coupling along the
+trailer's line only, all within 15 degrees up or down, and no harder than the limit for what can be seen at the point. A
+wheel that cannot be seen down to the ground, or one against a rock, log, stump or bank, counts as held.
+
+<div data-sheet-sum="off">
+
+| The line on | Every wheel seen free, the line level or falling | Every wheel seen free, the line rising | A wheel not seen free |
+| --- | --- | --- | --- |
+| A front lug | 40 kN | 25 kN | 15 kN |
+| A rear tongue | 30 kN | 20 kN | 15 kN |
+| The coupling | 40 kN | 15 kN | 15 kN |
+
+</div>
+
+Each limit is the lesser of the frame's for the wheel states it allows and 75 % of the least pull that tips the trailer
+in it, empty or fully loaded, coupled or not, rounded down to 5 kN, after the mobile crane's practice of rating its load
+at no more than 75 % of the tipping load (SAE J765 and ISO 4305, est. as an analogy). The empty trailer tips from 21.7 kN
+at the coupling pulled along its line and 15 degrees up, 28.7 kN at a rear tongue pulled 30 degrees across the trailer
+and 15 degrees up, 38.1 kN at a front lug pulled 23 degrees across the trailer and 15 degrees up, and 42.8 kN at a rear
+tongue pulled along its line and 15 degrees down. Pulled level it does not tip up to the points' 78.5 kN ultimate, on
+level ground (est.).
+
+The limit is the force at the point, read by a load cell there or set by a winch whose rated line pull on the layer in
+use is no more than the limit, and a snatch block at the point doubles the force there. No kinetic rope or snatch strap
+is used on the trailer, since its peak force is not known. The ute's own traction reaches about 35 kN at its 4,500 kg GVM
+on ground gripping at 0.8 (est.), so the ute pulls the trailer, coupled or on a static strap, only where the limit is
+40 kN. On wet grass a sideways pull slides the empty trailer toward it from 14.7 kN. While the line is loaded everyone
+stands at least 1.5 times its length away, the distance
+[Queensland's Office of Fair Trading](https://productsafety.gov.au/system/files/Recovery%20straps%20safety%20flyer%20%28Queensland%20OFT%29.pdf)
+asks for a recovery strap and [winch makers](https://sdda.semadata.org/Standard/Rough%20Country/92RS4500.pdf) ask for a
+winch cable, out of the line's path and off the side the trailer can slide or tip toward, and nobody steps over the line.
+CT-003 gives the same table and rules.
+
+## 3D model
+
+The chassis and drawbar on their own, with their fittings. The tree on the left lists every member by its mark.
+
+<CadViewer src={withBase('/models/chassis.json')} height={520} />
+
+## Drawings and downloads
+
+- CT-101 chassis general arrangement: <a href={withBase('/downloads/drawings/CT-101.pdf')}>PDF</a>, <a href={withBase('/downloads/drawings/CT-101.svg')}>SVG</a>
+- CT-102 drawbar and coupling: <a href={withBase('/downloads/drawings/CT-102.pdf')}>PDF</a>, <a href={withBase('/downloads/drawings/CT-102.svg')}>SVG</a>
+- CT-103 chassis details: <a href={withBase('/downloads/drawings/CT-103.pdf')}>PDF</a>, <a href={withBase('/downloads/drawings/CT-103.svg')}>SVG</a>
+- CT-105 holes for galvanising: <a href={withBase('/downloads/drawings/CT-105.pdf')}>PDF</a>, <a href={withBase('/downloads/drawings/CT-105.svg')}>SVG</a>
+- CT-106 XT hinge joint and rear bay shear panel: <a href={withBase('/downloads/drawings/CT-106.pdf')}>PDF</a>, <a href={withBase('/downloads/drawings/CT-106.svg')}>SVG</a>
+- <a href={withBase('/downloads/chassis.step')}>chassis.step</a>: the chassis and drawbar as STEP AP214, in the project datum.
+- <a href={withBase('/downloads/chassis-cut-list.csv')}>chassis-cut-list.csv</a>: one row per member and plate, with its section, length and mass.
+
+## Engineering detail
+
+The engineering record is <a href="https://github.com/LeonardALQ/camper-trailer/blob/main/CHASSIS.md">CHASSIS.md</a>, from research report 11, with the engineer's list at its end.
+
+<details id="design-notes">
+<summary>Design notes: the welds, galvanising, the recovery case and the hinge joints</summary>
 
 A galvanised ladder frame of two composite rails, set out in `CHASSIS.md` revision AF from research report 11. Each
 composite rail is an RHS 150 x 50 x 4 C450L0 main rail, 4 mm since the 4,000 kg plate, with an RHS 127 x 51 x 3.5 C350L0 raiser welded along its whole
@@ -114,104 +205,83 @@ design scales from its sheets, the hinge crossmembers of two RHS 150 x 50 x 6 se
 spacing: under the working default a front shock about 14 mm longer at ride than the rear's (est.) from the XT centre
 crossmember's front face, 50 mm further forward than it stood, since no crossmember of their own read so far carries them.
 
-A planning-level proposal for the engineer to check. The drawings are drafts, not for construction.
+</details>
 
-<Chassis kind="summary" />
+<details id="layout-inputs">
+<summary>Layout inputs</summary>
 
-## Recovery limits
+The figures the trailer's layout gives the chassis and takes from it.
 
-Pull only at a front lug or a rear tongue within 30 degrees of the trailer's line sideways, or at the coupling along the
-trailer's line only, all within 15 degrees up or down, and no harder than the limit for what can be seen at the point. A
-wheel that cannot be seen down to the ground, or one against a rock, log, stump or bank, counts as held.
+<Trailer kind="chassis" />
 
-| The line on | Every wheel seen free, the line level or falling | Every wheel seen free, the line rising | A wheel not seen free |
-| --- | --- | --- | --- |
-| A front lug | 40 kN | 25 kN | 15 kN |
-| A rear tongue | 30 kN | 20 kN | 15 kN |
-| The coupling | 40 kN | 15 kN | 15 kN |
+</details>
 
-Each limit is the lesser of the frame's for the wheel states it allows and 75 % of the least pull that tips the trailer
-in it, empty or fully loaded, coupled or not, rounded down to 5 kN, after the mobile crane's practice of rating its load
-at no more than 75 % of the tipping load (SAE J765 and ISO 4305, est. as an analogy). The empty trailer tips from 21.7 kN
-at the coupling pulled along its line and 15 degrees up, 28.7 kN at a rear tongue pulled 30 degrees across the trailer
-and 15 degrees up, 38.1 kN at a front lug pulled 23 degrees across the trailer and 15 degrees up, and 42.8 kN at a rear
-tongue pulled along its line and 15 degrees down. Pulled level it does not tip up to the points' 78.5 kN ultimate, on
-level ground (est.).
+<details id="crossmembers">
+<summary>Crossmembers</summary>
 
-The limit is the force at the point, read by a load cell there or set by a winch whose rated line pull on the layer in
-use is no more than the limit, and a snatch block at the point doubles the force there. No kinetic rope or snatch strap
-is used on the trailer, since its peak force is not known. The ute's own traction reaches about 35 kN at its 4,500 kg GVM
-on ground gripping at 0.8 (est.), so the ute pulls the trailer, coupled or on a static strap, only where the limit is
-40 kN. On wet grass a sideways pull slides the empty trailer toward it from 14.7 kN. While the line is loaded everyone
-stands at least 1.5 times its length away, the distance
-[Queensland's Office of Fair Trading](https://productsafety.gov.au/system/files/Recovery%20straps%20safety%20flyer%20%28Queensland%20OFT%29.pdf)
-asks for a recovery strap and [winch makers](https://sdda.semadata.org/Standard/Rough%20Country/92RS4500.pdf) ask for a
-winch cable, out of the line's path and off the side the trailer can slide or tip toward, and nobody steps over the line.
-CT-003 gives the same table and rules.
+<Trailer kind="crossmembers" />
 
-## 3D model
+Every station has an outrigger each side at raiser height, including the XT centre and rear shock stations over the axles. The tyre swings beside the rails and below those outriggers on its trailing arm. FIT-05 swings each tyre and each arm through the full travel and keeps them {chk('FIT-05').limit.replace('>= ', '')}: {chk('FIT-05').detail}.
 
-The chassis and drawbar on their own, with their fittings. The tree on the left lists every member by its mark.
-The whole trailer, with the chassis as its own group, is on the <a href={withBase('/trailer/')}>Whole trailer</a> page.
+</details>
 
-<CadViewer src={withBase('/models/chassis.json')} height={520} />
-
-## Members
+<details id="members">
+<summary>Members</summary>
 
 Lengths on each member's centroid axis, masses from the lengths and Austube Mills' kg/m.
 
 <Chassis kind="schedule" />
 
-### Stations
+</details>
+
+<details id="stations">
+<summary>Stations</summary>
 
 <Chassis kind="stations" />
 
-### Plates, fittings and bought parts
+</details>
+
+<details id="plates-fittings-and-bought-parts">
+<summary>Plates, fittings and bought parts</summary>
 
 <Chassis kind="fittings" />
 
-## Load cases
+</details>
 
-The frame analysis runs every case on all {t.cases.length} trailer cases, water included, with the masses scaled so
-the heaviest sits at the {n(t.caps.plated)} kg plated ATM. LC5b runs at tare. The limit is each member's yield stress,
-450 MPa for C450L0 and 350 MPa for C350L0, divided by the factor shown.
+<details id="load-cases">
+<summary>Load cases</summary>
+
+The frame analysis runs every case on all {t.cases.length} trailer cases, water included, with the masses scaled so the heaviest sits at the {n(t.caps.plated)} kg plated ATM. LC5b runs at tare. The limit is each member's yield stress, 450 MPa for C450L0 and 350 MPa for C350L0, divided by the factor shown.
 
 <Chassis kind="cases" />
 
-## Results
+</details>
+
+<details id="results">
+<summary>Results</summary>
+
+<Chassis kind="summary" />
 
 The highest combined stress in each case, and the member it is in. A utilisation of 1.00 is at the limit.
 
 <Chassis kind="governing" />
 
-### Checks
+</details>
 
-Stress, deflection, twist, fitting and clearance checks fail the build if they miss. Fatigue checks are reported.
+<details id="fatigue-at-each-welded-detail">
+<summary>Fatigue at each welded detail</summary>
 
-<Chassis kind="checks" />
-
-### Fatigue at each welded detail
-
-Each welded joint has an IIW fatigue class (FAT). The frequent stress range must stay below the constant amplitude
-fatigue limit (CAFL, 0.585 FAT). Joints marked for a hot-spot check are hollow-section T-joints, where the
-stress at the weld toe is higher than the nominal stress, so the engineer checks them by the hot-spot method.
-The hinge joint's weld roots (FAT-26, FAT-27) also read a braking block and a cornering block, each 2 million cycles
-from ADR 62/02's drawbar test, and their Miner damage is added to the bump's at each weld (est.).
+Each welded joint has an IIW fatigue class (FAT). The frequent stress range must stay below the constant amplitude fatigue limit (CAFL, 0.585 FAT). Joints marked for a hot-spot check are hollow-section T-joints, where the stress at the weld toe is higher than the nominal stress, so the engineer checks them by the hot-spot method. The hinge joint's weld roots (FAT-26, FAT-27) also read a braking block and a cornering block, each 2 million cycles from ADR 62/02's drawbar test, and their Miner damage is added to the bump's at each weld (est.).
 
 <Chassis kind="fatigue" />
 
-### Against report 11's hand numbers
+</details>
+
+<details id="against-report-11s-hand-numbers">
+<summary>Against report 11's hand numbers</summary>
 
 `CHASSIS.md` explains each difference.
 
 <Chassis kind="crosscheck" />
 
-## Drawings and downloads
-
-- CT-101 chassis general arrangement: <a href={withBase('/downloads/drawings/CT-101.pdf')}>PDF</a>, <a href={withBase('/downloads/drawings/CT-101.svg')}>SVG</a>
-- CT-102 drawbar and coupling: <a href={withBase('/downloads/drawings/CT-102.pdf')}>PDF</a>, <a href={withBase('/downloads/drawings/CT-102.svg')}>SVG</a>
-- CT-103 chassis details: <a href={withBase('/downloads/drawings/CT-103.pdf')}>PDF</a>, <a href={withBase('/downloads/drawings/CT-103.svg')}>SVG</a>
-- CT-105 holes for galvanising: <a href={withBase('/downloads/drawings/CT-105.pdf')}>PDF</a>, <a href={withBase('/downloads/drawings/CT-105.svg')}>SVG</a>
-- CT-106 XT hinge joint and rear bay shear panel: <a href={withBase('/downloads/drawings/CT-106.pdf')}>PDF</a>, <a href={withBase('/downloads/drawings/CT-106.svg')}>SVG</a>
-- <a href={withBase('/downloads/chassis.step')}>chassis.step</a>: the chassis and drawbar as STEP AP214, in the project datum.
-- <a href={withBase('/downloads/chassis-cut-list.csv')}>chassis-cut-list.csv</a>: one row per member and plate, with its section, length and mass.
+</details>

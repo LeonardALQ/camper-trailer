@@ -1,0 +1,59 @@
+---
+title: Costs
+description: What the whole project costs, the truck, its upgrades, the bike box and the trailer, with the trailer's priced parts list, its totals by group and where to save.
+tableOfContents: false
+---
+
+import ProjectCost from '../../components/ProjectCost.astro';
+import TrailerParts from '../../components/TrailerParts.astro';
+import parts from '../../data/generated/trailer-parts.json';
+import { withBase } from '../../lib/url';
+
+export const PT = parts.totals;
+
+Every figure is in AUD including GST, worked out from the priced lines, with the date and source on each line.
+
+## Whole project
+
+<ProjectCost />
+
+The truck's upgrades are listed line by line on the <a href={withBase('/tow-vehicle/#parts-list')}>Truck</a> page,
+and the bike box's parts on the <a href={withBase('/ute-garage/#parts-list')}>Bike box</a> page.
+
+## Trailer
+
+Every part with the installation, compliance, freight and consumables to build the trailer and register it in NSW.
+Each line of the mass schedule carries its own price, and the chassis steel, bought in 8 m lengths, is shared by mass
+over the members it covers. Foreign prices are converted at 1 USD = 1.55 AUD, 1 EUR = 1.68 AUD and 1 GBP = 1.98 AUD.
+
+<TrailerParts kind="totals" />
+
+<p>{PT.contingency_why} {PT.labour_why}</p>
+
+### Totals by group
+
+<TrailerParts kind="groups" />
+
+### Where to save
+
+Each option is the lines it removes, with their contingency, less what replaces them. Options that share lines
+overlap, so they do not add up. A negative figure costs more. `TRAILER.md` explains each one.
+
+<TrailerParts kind="savings" />
+
+<details id="every-priced-line">
+<summary>Every priced line</summary>
+
+Select rows to total them in the footer, or sort and filter by group or basis. A line made of several bought parts
+lists each with its own price and basis.
+
+<TrailerParts kind="lines" />
+
+</details>
+
+<details id="not-in-the-total">
+<summary>Not in the total</summary>
+
+<TrailerParts kind="notin" />
+
+</details>

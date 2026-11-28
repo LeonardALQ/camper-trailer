@@ -1,11 +1,13 @@
 ---
-// Starlight's footer, plus the spreadsheet tools for every table on the page (src/scripts/sheet.ts). Starlight renders
-// the footer on every page, so this is how the script reaches them all.
+// Starlight's footer, plus the spreadsheet tools for every table on the page (src/scripts/sheet.ts) and the closed
+// and moved sections (src/scripts/details.ts). Starlight renders the footer on every page, so this is how the scripts
+// reach them all.
 import Default from '@astrojs/starlight/components/Footer.astro';
 ---
 
 <Default />
 
 <script>
+  import '../scripts/details.ts';
   import '../scripts/sheet.ts';
 </script>

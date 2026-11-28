@@ -1,39 +1,43 @@
 ---
-title: HVAC and fresh air
+title: Heating and air
 description: The home trailer's cooling, heating and fresh air, sized from a load calculation, with filtered positive pressure, a dust mode for towing, and the ventilation modes.
 ---
 
 import Services from '../../components/Services.astro';
 import { withBase } from '../../lib/url';
 
-Research report 19 sized the cooling and heating from an hourly load calculation of the body
-(`research/models/19/loads.py`) and chose the fresh-air system (decision H7). The parts and their prices are in the
-<a href={withBase('/trailer/#parts-list')}>trailer's parts list</a>, and the energy is on the
-<a href={withBase('/electrical/')}>Electrical</a> page.
+An inverter split system cools and heats the cabin, sized by research report 19 from an hourly load calculation of
+the body. A diesel heater backs it up on cold nights, so the heating stays off the battery. Filtered heat-recovery fans
+keep the air fresh with the windows shut, and a slight pressure above outside keeps the dust out (decision H7).
 
-The cabin stays fresh with the windows shut. Two heat-recovery pairs exchange the air through MERV 13 filters. A
-filtered top-up fan pushes in a little more than the extracts take out, so the inside sits about 3 Pa above outside
-and dust stays out, and a relief valve low in the rear wall lets the excess out through the wet room. While towing or
-in a dust storm the RESPA-CF2 takes over with its powered precleaner and holds about 20 Pa. CO₂ and humidity sensors
-on the Cerbo GX boost the fans when either rises.
+- Cooling and heating: a Mitsubishi Electric MSZ-AP25 inverter split, its indoor unit high on the partition.
+- Backup heat and hot water: a Truma Combi D 6 E on diesel.
+- Fresh air: two LUNOS e2 heat-recovery pairs with MERV 13 filters, and a filtered top-up fan that holds the cabin about 3 Pa above outside.
+- Dust mode: while towing or in a dust storm the Sy-Klone RESPA-CF2 takes over with its powered precleaner and holds about 20 Pa.
+- Control: CO₂ and humidity sensors on the Cerbo GX boost the fans when either rises.
 
-## Drawing
-
-<Services kind="drawing" number="CT-621" title="HVAC and ventilation" />
+The energy is on the <a href={withBase('/electrical/')}>Power</a> page, and every part is priced in the
+<a href={withBase('/costs/#trailer')}>trailer's parts list</a>.
 
 ## Design days
 
 <Services kind="design-days" />
 
-The split meets both on its own. On the cold night the Truma Combi D 6 E heats on diesel, which keeps the heating off
-the battery.
-
-## Units
-
-<Services kind="units" />
+The split meets both on its own. On the cold night the Combi heats on diesel, which keeps the heating off the battery.
 
 ## Ventilation modes
 
 One rotary switch or a page on the Cerbo GX sets the mode. Flows are in m³/h.
 
 <Services kind="modes" />
+
+## Drawing
+
+<Services kind="drawing" number="CT-621" title="HVAC and ventilation" />
+
+<details id="units">
+<summary>Units</summary>
+
+<Services kind="units" />
+
+</details>
