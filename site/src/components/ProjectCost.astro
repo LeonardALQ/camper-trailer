@@ -2,8 +2,8 @@
 // The whole project's cost on the home page: the truck, its upgrades, the bike box and the trailer, each with its
 // figure before contingency, its contingency, its total and its parts list. cad/sitedata.py (project_costs) writes
 // project.json from data/project.yaml and the parts lists, so the table follows the data. A part without prices
-// shows "pending" and the total leaves it out. The table has its own Total row, so it is a plain table with no sheet
-// footer to repeat it (data-sheet="off").
+// shows "pending" and the total leaves it out. The table has its own Total row, so the sheet adds no footer to repeat
+// it (data-sheet-foot="off"). The rows' raw figures are in data-v, so a hidden row leaves the Total (sheet.ts).
 import p from '../data/generated/project.json';
 import { withBase } from '../lib/url';
 
@@ -27,7 +27,7 @@ const note = [
 ].filter(Boolean).join(' ');
 ---
 
-<div class="data-table project-cost" data-sheet="off">
+<div class="data-table project-cost" data-sheet-foot="off" data-sheet-key="project-cost">
   <table>
     <thead>
       <tr>
@@ -37,7 +37,7 @@ const note = [
     </thead>
     <tbody>
       {d.rows.map((r: any) => (
-        <tr>
+        <tr data-sheet-id={r.id}>
           <td>{r.part}</td>
           {r.pending ? (
             <>
@@ -45,9 +45,9 @@ const note = [
             </>
           ) : (
             <>
-              <td class="num">{aud(r.before)}</td>
-              <td class="num">{aud(r.contingency)}</td>
-              <td class="num">{aud(r.total)}</td>
+              <td class="num" data-v={r.before}>{aud(r.before)}</td>
+              <td class="num" data-v={r.contingency}>{aud(r.contingency)}</td>
+              <td class="num" data-v={r.total}>{aud(r.total)}</td>
             </>
           )}
           <td><a href={withBase(r.link)}>{r.link_text}</a></td>
@@ -55,9 +55,9 @@ const note = [
       ))}
       <tr class="row-total">
         <td>{d.pending.length ? `Total so far${left}` : 'Total'}</td>
-        <td class="num">{aud(d.before)}</td>
-        <td class="num">{aud(d.contingency)}</td>
-        <td class="num">{aud(d.total)}</td>
+        <td class="num" data-v={d.before}>{aud(d.before)}</td>
+        <td class="num" data-v={d.contingency}>{aud(d.contingency)}</td>
+        <td class="num" data-v={d.total}>{aud(d.total)}</td>
         <td></td>
       </tr>
     </tbody>
