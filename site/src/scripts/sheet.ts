@@ -511,7 +511,8 @@ class Sheet {
         b.title = 'Hide this row and leave it out of the totals (Delete)';
         b.setAttribute('aria-label', `Hide row ${this.label(r)}`);
         b.addEventListener('click', (e) => this.hideRows([r], e.detail === 0 ? r : undefined));
-        r.cells[0].prepend(b);
+        // inside the cell's line of text, so the column is wide enough for both
+        (r.cells[0].querySelector(':scope > .sheet-text') ?? r.cells[0]).prepend(b);
       }
     });
     if (this.rows[0]) this.rove(this.rows[0]);
@@ -673,7 +674,7 @@ class Sheet {
   rove(r: HTMLTableRowElement) {
     for (const x of this.rows) {
       x.tabIndex = x === r ? 0 : -1;
-      const b = x.cells[0]?.querySelector<HTMLButtonElement>(':scope > .sheet-hide');
+      const b = x.cells[0]?.querySelector<HTMLButtonElement>('.sheet-hide');
       if (b) b.tabIndex = x === r ? 0 : -1;
     }
   }

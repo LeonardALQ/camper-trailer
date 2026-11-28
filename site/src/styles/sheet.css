@@ -176,11 +176,12 @@
 /* Hiding rows: the cross at the start of each row that can be hidden, faint until the row is pointed at or focused,
    and the line above a table with hidden rows. */
 .sheet-hide {
-  float: left;
-  width: 1.2rem;
-  height: 1.2rem;
-  margin: 0.05rem 0.3rem 0 -0.25rem;
+  display: inline-block;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0 0.3rem 0 -0.25rem;
   padding: 0;
+  vertical-align: middle;
   border: 1px solid transparent;
   border-radius: 0.2rem;
   background: transparent;
@@ -213,7 +214,6 @@
   .sheet-hide {
     width: 1.6rem;
     height: 1.6rem;
-    margin-top: -0.1rem;
     opacity: 0.8;
   }
 }
