@@ -18,7 +18,8 @@
 // Hidden rows count as filtered out, stay hidden on the next visit (localStorage, by page, table and row id) and come
 // back with Show all or one at a time. The figures worked out from the rows follow, from the raw values the components
 // put in data attributes, never from the formatted text:
-//   data-v="1234.5"           a cell's or a figure's raw value. The footer, sorting and the totals use it.
+//   data-v="1234.5"           a cell's or a figure's raw value. The footer, sorting and the totals use it. In markdown
+//                             a cell's data-v, and a header's data-k, can sit on the one span inside it.
 //   tr.row-total              its cells with data-v are the sums of the data rows above it, back to the previous total
 //                             row, and lose what the hidden rows among them hold. A data-calc-k="kg" element in a group
 //                             row is the sum of the kg column (th data-k="kg") over the rows under it.
@@ -374,7 +375,7 @@ class Sheet {
   value(r: HTMLTableRowElement, k: string): { el: Element | null; base: number } | null {
     const own = rawNumber(r.getAttribute(`data-v-${k}`));
     if (own !== null) return { el: null, base: own };
-    const c = this.heads.findIndex((th) => th?.dataset.k === k);
+    const c = this.heads.findIndex((th) => (th?.dataset.k ?? th?.querySelector<HTMLElement>(':scope > [data-k]')?.dataset.k) === k);
     const el = c >= 0 ? rawCell(this.cols.get(r)![c]) : null;
     const base = rawNumber(el?.dataset.v);
     return el && base !== null ? { el, base } : null;
