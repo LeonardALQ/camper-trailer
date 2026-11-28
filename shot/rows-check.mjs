@@ -14,16 +14,27 @@ const base = `http://127.0.0.1:${port}${(process.argv[3] || '').replace(/\/$/, '
 // Each table: its page, its sheet, the row to hide (or the most expensive line), the total that must fall, the
 // columns (header data-k) whose raw values it falls by, or the nth raw figure of the row, and the footer column whose
 // sum must fall by the row's AUD.
+// The trailer's parts list is on the Costs page, or on the trailer's page before it had one.
 const cases = [
   {
-    name: 'home page cost table', path: '/', sheet: '[data-sheet-key="project-cost"] > .sheet', row: 'box',
-    total: '[data-sheet-key="project-cost"] tr.row-total td:nth-child(4)', nth: 2,
+    name: 'home page cost table', paths: ['/'], sheet: '[data-sheet-key="project-cost"] > .sheet', row: 'box',
+    total: '[data-sheet-key="project-cost"] tr.row-total td:nth-child(4)', nth: 2, key: 'project-cost',
   },
   {
-    name: 'trailer parts list', path: '/trailer/', sheet: '.sheet:has(> .sheet-frame > table[data-sheet-key="trailer-parts"])',
-    total: 'tr.row-total td[data-calc-of="trailer-parts"]', keys: ['aud', 'cont'], foot: 'aud',
+    name: 'trailer parts list', paths: ['/costs/', '/trailer/'], sheet: '.sheet:has(> .sheet-frame > table[data-sheet-key="trailer-parts"])',
+    total: 'tr.row-total td[data-calc-of="trailer-parts"]', keys: ['aud', 'cont'], foot: 'aud', key: 'trailer-parts',
   },
 ];
+for (const c of cases) {
+  for (const p of c.paths) {
+    const res = await fetch(base + p).catch(() => null);
+    if (res?.ok && (await res.text()).includes(`data-sheet-key="${c.key}"`)) {
+      c.path = p;
+      break;
+    }
+  }
+  c.path ??= c.paths[0];
+}
 const views = [
   { width: 1440, height: 900, theme: 'light' },
   { width: 1440, height: 900, theme: 'dark' },
@@ -81,12 +92,18 @@ for (const c of cases) {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
-    const r = { case: `${c.name}, ${v.width} px, ${v.theme}`, checks: {} };
+    const r = { case: `${c.name} (${c.path}), ${v.width} px, ${v.theme}`, checks: {} };
     const check = (name, ok, detail) => {
       r.checks[name] = { ok, ...detail };
       if (!ok) failed += 1;
     };
-    const open = () => page.waitForSelector(`${c.sheet} .sheet-hide`, { state: 'attached', timeout: 30000 });
+    // wait for the sheet's buttons, and open the closed sections around the table
+    const open = async () => {
+      await page.waitForSelector(`${c.sheet} .sheet-hide`, { state: 'attached', timeout: 30000 });
+      await page.evaluate((sel) => {
+        for (let d = document.querySelector(sel)?.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true;
+      }, c.sheet);
+    };
 
     await page.goto(base + c.path, { waitUntil: 'domcontentloaded' });
     await open();

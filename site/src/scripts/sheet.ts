@@ -105,14 +105,16 @@ function formatValue(v: number, f: { dec: number; pre: string; suf: string }): s
   return `${pre}${s}${f.suf ? ` ${f.suf}` : ''}`;
 }
 
+// A raw value from a data attribute, or null when there is none.
+function rawNumber(s: string | null | undefined): number | null {
+  return s == null || s === '' || !Number.isFinite(Number(s)) ? null : Number(s);
+}
+
 // The figures the hidden rows change, by element, and an element's value now: what recalc worked out, or its data-v.
 const current = new WeakMap<Element, number>();
 function valueOf(el: Element | null | undefined): number | null {
   if (!el) return null;
-  const now = current.get(el);
-  if (now !== undefined) return now;
-  const raw = (el as HTMLElement).dataset?.v;
-  return raw === undefined || raw === '' || !Number.isFinite(Number(raw)) ? null : Number(raw);
+  return current.get(el) ?? rawNumber((el as HTMLElement).dataset?.v);
 }
 
 // The element holding a cell's raw value: the cell, or the one figure in it with data-v, as a markdown table's cell
@@ -370,12 +372,12 @@ class Sheet {
 
   // A row's raw value k: its data-v-<k>, or the data-v of its cell in the column headed data-k="<k>".
   value(r: HTMLTableRowElement, k: string): { el: Element | null; base: number } | null {
-    const own = r.getAttribute(`data-v-${k}`);
-    if (own !== null && own !== '' && Number.isFinite(Number(own))) return { el: null, base: Number(own) };
+    const own = rawNumber(r.getAttribute(`data-v-${k}`));
+    if (own !== null) return { el: null, base: own };
     const c = this.heads.findIndex((th) => th?.dataset.k === k);
-    const cell = c >= 0 ? rawCell(this.cols.get(r)![c]) : null;
-    const base = cell?.dataset.v === undefined ? null : Number(cell.dataset.v);
-    return base === null || !Number.isFinite(base) || cell!.dataset.v === '' ? null : { el: cell!, base };
+    const el = c >= 0 ? rawCell(this.cols.get(r)![c]) : null;
+    const base = rawNumber(el?.dataset.v);
+    return el && base !== null ? { el, base } : null;
   }
 
   isData(r: Element | null): r is HTMLTableRowElement {
@@ -398,6 +400,7 @@ class Sheet {
   // ------------------------------------------------------------------ the frame, the tools and the footer
   build() {
     const t = this.table;
+    const footless = !!t.closest('[data-sheet-foot="off"]');
     const holder = t.closest('.data-table');
     holder?.classList.add('has-sheet');
     this.root.className = 'sheet';
@@ -428,6 +431,7 @@ class Sheet {
       this.stat = stat.value as Stat;
       this.refresh();
     });
+    stat.hidden = footless;
     const show3d = btn('Show in 3D', 'Highlight the selected rows in the 3D model on this page', () => this.show3d());
     show3d.hidden = true;
     const hide = btn('Hide', 'Hide the selected rows and leave them out of the totals (Delete)', () => this.hideRows(this.picked()));
@@ -467,7 +471,6 @@ class Sheet {
     );
     this.ui = { filter, count, stat, show3d, msg, hide, note, noteText, one };
     this.root.append(tools, note, this.frame);
-    stat.hidden = !!t.closest('[data-sheet-foot="off"]');
     this.frame.append(t);
     t.classList.add('sheet-table');
     t.setAttribute('role', 'grid');
@@ -479,7 +482,7 @@ class Sheet {
         if (cell && !cell.classList.contains('num') && !cell.hasAttribute('align')) cell.classList.add('sheet-num');
       }
     }
-    if (this.numeric.some(Boolean) && !t.closest('[data-sheet-foot="off"]')) {
+    if (this.numeric.some(Boolean) && !footless) {
       const tf = t.createTFoot();
       tf.className = 'sheet-foot';
       const tr = tf.insertRow();
@@ -1043,8 +1046,8 @@ function setupCalcs() {
           const el = rawCell(cell);
           if (!el || el.dataset.calcOf) return;
           const list = rows.map((row) => ({ row, el: rawCell(s.cols.get(row)![col]) }))
-            .filter((x) => valueOf(x.el) !== null)
-            .map((x) => ({ sheet: s, row: x.row, el: x.el, base: Number(x.el!.dataset.v) }));
+            .filter((x) => rawNumber(x.el?.dataset.v) !== null)
+            .map((x) => ({ sheet: s, row: x.row, el: x.el, base: rawNumber(x.el!.dataset.v)! }));
           const c = calc(el, list);
           if (c) calcs.push(c);
         });
@@ -1071,7 +1074,7 @@ function recalc() {
       v = c.terms.every((t) => t.sheet.hid.has(t.row)) ? 0 : c.base + c.x * moved;
     }
     const same = Math.abs(v - c.base) < 1e-9;
-    if (same === !c.el.hasAttribute('data-was') && (same || current.get(c.el) === v)) continue;
+    if (same ? !c.el.hasAttribute('data-was') : current.get(c.el) === v) continue;   // nothing new to show
     if (same) {
       current.delete(c.el);
       c.el.removeAttribute('data-was');
