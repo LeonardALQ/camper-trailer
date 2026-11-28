@@ -1,6 +1,6 @@
 ---
-title: Plumbing and water
-description: The home trailer's water system, its daily water budget for two people, how long the water lasts, and the grey water.
+title: Water
+description: The home trailer's water system for two people off-grid, its tanks, pump, filters, recirculating shower and grey tank, the water it uses a day and how long it lasts.
 ---
 
 import Services from '../../components/Services.astro';
@@ -11,20 +11,47 @@ import { withBase } from '../../lib/url';
 
 export const W = s.water;
 
-Research report 21 sized the water system for two people on long stays off-grid. The parts and their prices are in
-the <a href={withBase('/trailer/#parts-list')}>trailer's parts list</a>.
+Research report 21 sized the water system for two people on long stays off-grid. The tanks sit low between the rails
+over the axles, so the towball changes little as the water is used, and the trailer tows with part of its water and
+fills up at camp. Every part is priced in the <a href={withBase('/costs/#trailer')}>trailer's parts list</a>.
+
+- Fresh: two welded HDPE tanks hold {t.params.water_full_l} L, and at most {t.params.water_travel_l} L ride while towing (decisions H13 and H21).
+- Filling: through a Puretec CR45 filter, by hose or the creek transfer pump, with a chlorine dose.
+- Drinking water: its own tap with a Puretec CR-Z2 filter and an Acuva UV purifier.
+- Hot water: the Truma Combi D 6 E's 10 L boiler through a 50 °C mixing valve.
+- Shower: the DauerShower 2.0 cleans and reheats the same 5 L, so a 20 min shower uses about 5 L.
+- Grey: every drain falls to a {W.grey_tank_l} L tank in the rear bay, which travels empty.
+
+## Water budget
+
+<Services kind="water" />
+
+## How long the water lasts
+
+<Services kind="water-days" />
+
+The grey tank holds {W.grey_hours_one_wash} h with one wash. After that it empties at a dump point, into the 40 L
+wheeled tote, or where the site allows.
 
 ## 3D plumbing plan
 
-<CadViewer src={withBase('/models/trailer-plumbing.json')} height={560} />
+Every pipe and hose at its real diameter along its routed path, cold in blue, hot in orange and the wastes in grey.
+Point at a pipe to see its run and length, and use the tree to show one system at a time.
 
-Every pipe and hose is drawn at its real outside diameter along its routed path, cold in blue, hot in orange and the
-wastes in grey, with the body, the chassis and the fit-out see-through around it. Point at a pipe to see its run and
-routed length, click it for a card with what it feeds, its ends and its size, and use the tree to show one system at a time.
+<CadViewer src={withBase('/models/trailer-plumbing.json')} height={560} />
 
 <Services kind="routes-legend" model="trailer-plumbing" />
 
-## Pipe schedule
+## Drawings
+
+<Services kind="drawing" number="CT-611" title="Plumbing schematic" />
+
+<Services kind="drawing" number="CT-612" title="Plumbing layout" />
+
+## Engineering detail
+
+<details id="pipe-schedule">
+<summary>Pipe schedule</summary>
 
 Each pipe and hose of `data/routes.yaml`, routed on the solved layout by `cad/routes.py`. PEX turns at a push-fit
 elbow where its 130 mm clipped radius does not fit, and the DWV wastes turn only at bends, so each counts its
@@ -37,7 +64,10 @@ The routed pipes by the parts-list line that prices them, and the priced quantit
 
 <Services kind="routes-lines" model="trailer-plumbing" />
 
-The services checks for every cable and pipe are on the <a href={withBase('/electrical/#services-checks')}>Electrical page</a>.
+</details>
+
+<details id="tanks-and-pipes">
+<summary>The tanks' supports, the drip tray over the battery and the heat clearances</summary>
 
 - Fresh: two welded HDPE tanks between the rails over the axles hold {t.params.water_full_l} L, their net in H21's 5 L steps,
   their corners notched round the hinge gussets and their sides pocketed 10 mm clear of the XT kit's airbags and shocks
@@ -70,19 +100,4 @@ The services checks for every cable and pipe are on the <a href={withBase('/elec
   from the 230 V, and the diesel line keeps 50 mm (est.) from the exhaust behind the Combi (SVC-11, Truma's installation
   instructions).
 
-## Drawings
-
-<Services kind="drawing" number="CT-611" title="Plumbing schematic" />
-
-<Services kind="drawing" number="CT-612" title="Plumbing layout" />
-
-## Water budget
-
-<Services kind="water" />
-
-## How long the water lasts
-
-<Services kind="water-days" />
-
-The grey tank holds {W.grey_hours_one_wash} h with one wash. After that it empties at a dump point, into the tote, or
-where the site allows.
+</details>

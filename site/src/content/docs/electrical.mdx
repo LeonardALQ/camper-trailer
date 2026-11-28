@@ -1,23 +1,71 @@
 ---
-title: Electrical
-description: The home trailer's 48 V system, its energy budget on the design days, the battery's autonomy against decision H3, the recharge sources, the circuits, the load-shedding order, and the lamps, reflectors and number plate.
+title: Power
+description: The home trailer's 48 V power system, its battery, solar panels, generators and charging from the truck, the energy it uses on the design days, how it recharges, and its wiring, circuits and lamps.
 ---
 
 import Services from '../../components/Services.astro';
 import CadViewer from '../../components/CadViewer.astro';
+import CheckSummary from '../../components/CheckSummary.astro';
 import s from '../../data/generated/services.json';
 import { withBase } from '../../lib/url';
 
 export const A = s.autonomy;
 export const n = (v, d = 0) => v.toLocaleString('en-AU', { minimumFractionDigits: d, maximumFractionDigits: d });
 
-The trailer runs at 48 V. Research report 20 chose the parts and models every load minute by minute through four
-design days (`research/models/20/energy.py`), and the tables on this page are that model's output. The parts and
-their prices are in the <a href={withBase('/trailer/#parts-list')}>trailer's parts list</a>.
+The trailer runs at 48 V, so the battery alone can run a hot day with the air-conditioning on and no sun, generator or
+shore power (decision H3). Research report 20 chose the parts and modelled every load minute by minute through four
+design days, and the tables on this page are that model's output. Every part is priced in the
+<a href={withBase('/costs/#trailer')}>trailer's parts list</a>.
 
-- Battery: five Victron Lithium NG 51.2 V 100 Ah modules, 25.6 kWh, upright in a sealed, lined box that forms the
-  plinth under the washer and the dryer. The box vents outside and has a heat detector, as AS/NZS 3001.2 asks for a
-  battery inside the body.
+- Battery: five Victron Lithium NG 51.2 V 100 Ah modules, {n(A.kwh, 1)} kWh, in a sealed box that vents outside, under the washer and the dryer.
+- Autonomy: the design hot day for {n(A.hours_new, 1)} h when new and {n(A.hours_end_of_life, 1)} h at end of life, against Leonard's 24 h and 12 h.
+- Inverter: a Victron MultiPlus-II 48/6k5 for the 230 V circuits, with Orion-Tr converters for the 12 V and 24 V buses.
+- Solar: four Sunman eArc 430 W panels on the roof, on two SmartSolar MPPT 150/35.
+- Generators: two Honda EU22i in parallel, carried in the drawbar box. Charging from the truck while driving, and shore power.
+
+<CheckSummary of="services" />
+
+## Energy budget
+
+Each design day's energy by load group, taken from the battery. The hot day runs everything: the air-conditioning, two
+20 min showers, the hob and a 45 min bake, a wash and dry, desk work and Starlink. The cold day heats on diesel, or on
+the heat pump.
+
+<Services kind="energy" />
+
+## Recharge
+
+What each source puts back after one all-electric design hot day. The generators come third, after the sun and the
+drive.
+
+<Services kind="recharge" />
+
+## Running the generators
+
+Run the generators on the ground at least 6 m from the trailer, downwind of it, with the exhausts pointing away, and
+never in the drawbar box. Never stand them off the road side, where the fresh-air units draw their air. A CO alarm sits
+in the bed zone.
+
+## 3D wiring plan
+
+Every cable at its real diameter along its routed path, in its system's colour. Point at a cable to see its run and
+length, click it for what it feeds, its size and its protection, and use the tree to show one system at a time.
+
+<CadViewer src={withBase('/models/trailer-electrical.json')} height={560} />
+
+<Services kind="routes-legend" model="trailer-electrical" />
+
+## Drawings
+
+<Services kind="drawing" number="CT-601" title="Electrical single-line diagram" />
+
+<Services kind="drawing" number="CT-602" title="Electrical layout" />
+
+## Engineering detail
+
+<details id="board-and-charging">
+<summary>The board, the charging and the generators' fan interlock</summary>
+
 - Board: a Lynx Smart BMS NG and a Lynx Distributor, a MultiPlus-II 48/6k5 inverter-charger for the 230 V circuits,
   two Orion-Tr 48/12-30 for the 12 V bus, two Orion-Tr 48/24-16 for the 24 V bus, and a Cerbo GX MK2 that runs the
   load rules and shows them on its touch screen beside the entry door.
@@ -31,6 +79,12 @@ their prices are in the <a href={withBase('/trailer/#parts-list')}>trailer's par
   3, which shows the mode. Behind the trailer the wet room's RA 15-60 extract stops too, and off the kerb side fans A and
   B, so the RESPA-CF2 runs alone. Never stand them off the road side, where the RESPA-CF2 and the top-up fan draw their
   air: with the wind toward the road side, stand them ahead or behind. The RESPA-CF2 keeps the cabin above outside. A CO alarm sits in the bed zone.
+
+</details>
+
+<details id="brake-supply">
+<summary>The brake supply and the leads to the truck</summary>
+
 - Brakes: Bosch's TSC drives the four magnets from its own supply on the truck's brake request. The 12-pin plug's
   brake pin is a small pin rated 15 A, under the magnets' 16 A, so the supply comes from the truck's battery through an
   Anderson SB50 beside the plug, on a 1.28 m lead of 6 B&S twin (K-14), then through a 30 A MIDI fuse in the drawbar
@@ -56,17 +110,10 @@ their prices are in the <a href={withBase('/trailer/#parts-list')}>trailer's par
   Each drum's lead runs along Cruisemaster's harness tray on its arm's inner leg to a P-clip by the arm's inner bush
   (est.), and on to its side's junction behind the TSC, its arm part swept with the arm (FIT-05).
 
-## 3D wiring plan
+</details>
 
-<CadViewer src={withBase('/models/trailer-electrical.json')} height={560} />
-
-Every cable is drawn at its real outside diameter along its routed path, in its system's colour, with the body, the
-chassis and the fit-out see-through around it. Point at a cable to see its run and routed length, click it for a card
-with what it feeds, its ends, its size and its protection, and use the tree to show one system or circuit at a time.
-
-<Services kind="routes-legend" model="trailer-electrical" />
-
-## Cable schedule
+<details id="cable-schedule">
+<summary>Cable schedule</summary>
 
 Each run of `data/routes.yaml`, routed on the solved layout by `cad/routes.py`: its length is the routed centreline
 with its bends, each DC circuit is sized by its current and by a 2 % drop at that length, and the price adds 10 % for
@@ -80,7 +127,10 @@ The routed runs by the parts-list line that prices them, and the priced quantiti
 
 <Services kind="routes-lines" model="trailer-electrical" />
 
-## Services checks
+</details>
+
+<details id="services-checks">
+<summary>How the services checks read the cables</summary>
 
 SVC-10 rates every cable where it lies: each stretch of a run takes its installation method and the design hot day's
 air from where it is (inside a chassis member, through a wall's foam, under the floor, on the drawbar, in the board,
@@ -111,29 +161,14 @@ and the kerb front lamp loom lies on an angle across the A-frame, so no cable ha
 running clearance and breakover checks count every run (DIM-04, DIM-06, DIM-07). The kerb frame G20 is Roxtec's
 S 4x1, 120 x 120 mm, over the gap beside the rear tank's narrower kerb side.
 
-<Services kind="svc-checks" />
-
 The ten closest approaches of any run to an envelope box, for the fit-out's next changes:
 
 <Services kind="closest" />
 
-## Drawings
+</details>
 
-<Services kind="drawing" number="CT-601" title="Electrical single-line diagram" />
-
-<Services kind="drawing" number="CT-602" title="Electrical layout" />
-
-## Energy budget
-
-Each design day's energy by load group. A 230 V load counts at the inverter's output and a DC load at its own bus,
-and the conversion losses are a group of their own, so each column adds up to the energy taken from the battery. The
-hot day runs everything: the air-conditioning, two 20 min showers, the hob and a 45 min bake, a wash and dry, desk
-work and Starlink. The cold day heats on diesel, or on the heat pump. The last row is the model's own total, and the
-rows are rounded.
-
-<Services kind="energy" />
-
-## Autonomy
+<details id="autonomy">
+<summary>Autonomy</summary>
 
 Decision H3 asks the battery alone, with no sun, generator or shore power, to run a design hot day for 24 h when new
 and for 12 h at end of life, with 90 % of the nominal capacity usable. The installed bank runs the all-electric hot
@@ -142,14 +177,10 @@ starting hour.
 
 <Services kind="autonomy" />
 
-## Recharge
+</details>
 
-What each source puts back after one all-electric design hot day. The generators come third, after the sun and the
-drive.
-
-<Services kind="recharge" />
-
-## Circuits and load shedding
+<details id="circuits-and-load-shedding">
+<summary>Circuits and load shedding</summary>
 
 Every 230 V circuit has its own 30 mA RCBO, and the board is labelled as inverter-supplied. The shower heater sheds
 first, so cooking keeps priority, and the split never sheds.
@@ -158,13 +189,19 @@ first, so cooking keeps priority, and the split never sheds.
 
 <Services kind="shedding" />
 
-## Outlets and buses
+</details>
+
+<details id="outlets-and-buses">
+<summary>Outlets and buses</summary>
 
 <Services kind="outlets" />
 
 Loads on the 12 V bus: {s.buses.v12}. Loads on the 24 V bus: {s.buses.v24}.
 
-## Lamps, reflectors and the number plate
+</details>
+
+<details id="lamps-reflectors-and-the-number-plate">
+<summary>Lamps, reflectors and the number plate</summary>
 
 The trailer is over 6 m long and 2.1 m wide, so <a href={s.lamps.src}>ADR 13/00</a> asks for two reversing lamps,
 end-outline lamps front and rear, and side marker lamps as well as the usual set. It carries {s.lamps.n_lamps} lamps
@@ -186,6 +223,6 @@ The marks L1 to L9 match drawing CT-011. All prices are in the trailer's parts l
 
 <Services kind="drawing" number="CT-011" title="Elevations and openings, with the lamps" />
 
-`cad/lamps.py` places each device on the model and tests it against its rule. Drawing CT-003 lists the same checks.
+Their checks are on the <a href={withBase('/checks/#lamps-and-reflectors')}>Checks</a> page.
 
-<Services kind="lamp-checks" />
+</details>

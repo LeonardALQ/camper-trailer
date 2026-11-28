@@ -7,24 +7,21 @@ tableOfContents: false
 import reg from '../../data/generated/register.json';
 import { withBase } from '../../lib/url';
 
-The build generates every file from the data in the repository.
+The build generates every file from the data in the repository. The trailer's files use the project datum: X rearward
+from the ball, Y towards the road side and Z up.
 
 ## 3D models
 
-- <a href={withBase('/downloads/trailer.step')}>trailer.step</a>: the whole trailer as STEP AP214, in the project datum. The tree runs by system: chassis and drawbar, coupling and drawbar fittings, drawbar box, running gear, spare wheel, under the floor, body, roof, bed, living area, electrical, HVAC and ventilation, and wet room.
+- <a href={withBase('/downloads/trailer.step')}>trailer.step</a>: the whole trailer as STEP AP214, its tree by system.
 - <a href={withBase('/downloads/trailer.glb')}>trailer.glb</a>: the same as binary glTF. Each node carries its line in the mass schedule.
-- <a href={withBase('/downloads/chassis.step')}>chassis.step</a>: the chassis and drawbar on their own as STEP AP214, every member as a tube at its true size, with the plates and fittings.
-- <a href={withBase('/downloads/body.step')}>body.step</a>: the body on its own with its fixed roof and the solar panels, as STEP AP214.
-- <a href={withBase('/downloads/ute.step')}>ute.step</a>: the Ford Ranger Super Duty single cab chassis as envelope solids with the bike box on it, travelling, in the ute frame DIM-U1 (X rearward from the front axle, Y to the road side, Z up from the ground). The tree runs: cab chassis and accessories, then the bike box by group.
-
-The trailer files use the project datum DIM-01 (research/02): X rearward from the ball, Y positive to the road side
-and Z up. It is a right-handed frame, so the files show the real trailer, with the entry door on the kerb side.
-Coordinates match the data and the site.
+- <a href={withBase('/downloads/chassis.step')}>chassis.step</a>: the chassis and drawbar on their own, every member at its true size, with the plates and fittings.
+- <a href={withBase('/downloads/body.step')}>body.step</a>: the body on its own with its fixed roof and the solar panels.
+- <a href={withBase('/downloads/ute.step')}>ute.step</a>: the truck with the bike box, travelling, X rearward from the front axle, Y to the road side and Z up from the ground.
 
 ## Lists
 
-- <a href={withBase('/downloads/chassis-cut-list.csv')}>chassis-cut-list.csv</a>: the chassis cut list, one row per member and plate with its section, length and mass. Draft until the engineer reviews CHASSIS.md.
-- The car build's parts and jobs list is on the <a href={withBase('/tow-vehicle/')}>Car build</a> page, and in `data/vehicle/vehicle-parts.yaml` in the repository.
+- <a href={withBase('/downloads/chassis-cut-list.csv')}>chassis-cut-list.csv</a>: one row per member and plate with its section, length and mass. Draft until the engineer reviews CHASSIS.md.
+- The truck's parts and jobs are on the <a href={withBase('/tow-vehicle/#parts-list')}>Truck</a> page, and in `data/vehicle/vehicle-parts.yaml`.
 
 ## Drawings
 

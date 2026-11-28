@@ -47,25 +47,9 @@ RESEARCH = [
     ("32-super-duty-power.md", "The Super Duty at about 250 kW: turbo, fuel, the 10-speed, heat, the certificate and the time to 100 km/h", 32),
 ]
 # research reports 23 and 24 are the car build and bike box plans themselves, so the index points at their pages
-RESEARCH_PLANS = [("23", "The tow vehicle plan", "`VEHICLE.md`, the Tow vehicle page", "../tow-vehicle/"),
+RESEARCH_PLANS = [("23", "The tow vehicle plan", "`VEHICLE.md`, the Truck page", "../tow-vehicle/"),
                   ("24", "The bike box design", "`UTE-GARAGE.md`, the Bike box page", "../ute-garage/")]
-# sections of VEHICLE.md shown on the Tow vehicle page, in order. The stage table, the three lists and every total are
-# rendered from data/vehicle/vehicle-parts.yaml instead, so the page types no figure itself.
-VEHICLE_TOP = ("Summary", "The truck against the LandCruiser plan", "Stage plan")
-VEHICLE_END = ("Limits to build and drive to", "Legal path", "Decisions", "Open points and the assumption used")
-SYSTEMS = {
-    "purchase": "Purchase inspection", "touring": "Mirrors, radio, compressor and recovery", "power": "Turbo and intercooler",
-    "protection": "Bar, winch, sliders and lights", "engine": "Engine rebuild, cooling and baseline tests", "fuel_system": "Fuel system", "intake_dpf": "Sealed airbox and DPF service",
-    "turbo_exhaust": "Turbo, intercooler and exhaust", "tune_legal": "Tune, gauges and engine certificate",
-    "clutch_gearbox": "Clutch and gearbox", "driveline": "Transfer case, tailshafts, diffs and hubs",
-    "steering_suspension": "Steering and front suspension",
-    "refresh": "Chassis, cab, electrical, fuel lines, air conditioning, fluids",
-    "gvm": "GVM kit, GCM revision and certificate", "brakes": "Brakes", "wheels_tyres": "Wheels and tyres",
-    "towing": "Towing and trailer charging", "freight_weighing": "Freight and weighing", "fuel_tank": "Long-range fuel tank",
-    "bar_winch": "Bull bar and winch, only if the truck has none",
-}
 STATUSES = ("build", "check", "optional")
-LISTS = {"build": "Build", "check": "Check list", "optional": "Optional"}
 PRIORITIES = {"P1": "Legal, safe and able to tow, or protecting the truck", "P2": "The power stage",
               "P3": "Optional or comfort"}
 
@@ -161,37 +145,58 @@ def _names(ids):
     return " and ".join(ids) if len(ids) < 3 else ", ".join(ids[:-1]) + " and " + ids[-1]
 
 
+def _mdx(text):
+    """Text from a document or the YAML made safe for an MDX page: braces and a bare < would open an expression or a
+    tag there. The sheet's own wrappers (SUMS_OPEN, SUMS_CLOSE and the totals' div) stay tags."""
+    out = text.replace("{", "&#123;").replace("}", "&#125;").replace("<", "&lt;")
+    return out.replace("&lt;div data-sheet-sum=", "<div data-sheet-sum=").replace("&lt;/div>", "</div>")
+
+
+def _details(id_, summary, body):
+    """A closed section: the page shows its summary, and a click, a link to its id or the viewer's Find in table
+    opens it (site/src/scripts/details.ts)."""
+    return f'<details id="{id_}">\n<summary>{summary}</summary>\n\n{body.strip()}\n\n</details>\n\n'
+
+
 def _car_lists(data, T):
-    """The build, the purchase check list and the optional extras, one spreadsheet each."""
+    """The build with its cuts, the purchase check list and the optional extras, one closed spreadsheet each."""
     pct = T["allowance_pct"]
     rows = {s: [it for it in data["items"] if it["status"] == s] for s in STATUSES}
     link = lambda it: f"[{_cell(it['name'])}]({it['link']})" if it.get("link") else _cell(it["name"])
     deps = lambda it: ", ".join(it.get("depends_on") or [])
-    out = [f"### The build\n\nThe upgrades and what makes them legal and able to tow. Priced and counted, with one allowance of "
-           f"{pct['listing']} % of listed prices and {pct['estimate']} % of estimates.\n\n" + SUMS_OPEN +
-           "| ID | Item | Part number | Supplier | AUD | Basis | Priority | Why | Stage | Depends on | Note |\n"
-           "|---|---|---|---|---|---|---|---|---|---|---|\n"]
+    build = (f"The upgrades and what makes them legal and able to tow, with one allowance of {pct['listing']} % of listed "
+             f"prices and {pct['estimate']} % of estimates.\n\n" + SUMS_OPEN +
+             "| ID | Item | Part number | Supplier | AUD | Basis | Priority | Why | Stage | Depends on | Note |\n"
+             "|---|---|---|---|---|---|---|---|---|---|---|\n")
     for it in rows["build"]:
-        out.append(f"| {it['id']} | {link(it)} | {_cell(it.get('part_number'))} | {_cell(it.get('supplier'))} | "
-                   f"{it['price_aud']:,.2f} | {it['price_basis']} | {it['priority']} | {_cell(it['why'])} | {it['stage']} | "
-                   f"{deps(it)} | {_cell(it.get('note'))} |\n")
-    out.append(SUMS_CLOSE + "### Check list\n\nLines bought only if a check, a test or a certifier calls for them. Each is checked at "
-               "the stage in the When column and bought only if it fails, in the stage shown. Not counted, and the check list carries "
-               "no allowance.\n\n" + SUMS_OPEN +
-               "| ID | Item | AUD if it fails | Basis | When | Check | Pass mark | Why | Fitted in | Note |\n"
-               "|---|---|---|---|---|---|---|---|---|---|\n")
+        build += (f"| {it['id']} | {link(it)} | {_cell(it.get('part_number'))} | {_cell(it.get('supplier'))} | "
+                  f"{it['price_aud']:,.2f} | {it['price_basis']} | {it['priority']} | {_cell(it['why'])} | {it['stage']} | "
+                  f"{deps(it)} | {_cell(it.get('note'))} |\n")
+    build += (SUMS_CLOSE + "Each cut applies only if its condition holds, and it saves its line with that line's share of the "
+              "allowance.\n\n" + SUMS_OPEN + "| Cut | What | Replaces | Saves AUD | With its allowance AUD | Risk |\n"
+              "|---|---|---|---|---|---|\n")
+    for c in data["cuts"]:
+        build += (f"| {c['id']} | {_cell(c['name'])} | {c['replaces']} | {c['saving_aud']:,.0f} | {T['cut_saves'][c['id']]:,.0f} | "
+                  f"{_cell(c.get('risk'))} |\n")
+    build += SUMS_CLOSE
+    check = ("Lines bought only if a check, a test or a certifier calls for them, each checked at the stage in the When column. "
+             "Not counted, and the check list carries no allowance.\n\n" + SUMS_OPEN +
+             "| ID | Item | AUD if it fails | Basis | When | Check | Pass mark | Why | Fitted in | Note |\n"
+             "|---|---|---|---|---|---|---|---|---|---|\n")
     for it in rows["check"]:
-        out.append(f"| {it['id']} | {link(it)} | {it['price_aud']:,.2f} | {it['price_basis']} | {it['checked_at']} | "
-                   f"{_cell(it['check'])} | {_cell(it.get('pass_mark'))} | {_cell(it['why'])} | {it['stage']} | {_cell(it.get('note'))} |\n")
-    out.append(SUMS_CLOSE + f"If every line on the check list were bought, it would come to AUD {_aud(T['check'])}. That is a note, not a "
-               "total: each line is an only-if step, priced as if it were needed.\n\n"
-               "### Optional extras\n\nExtras the plan does not need. Not counted.\n\n" + SUMS_OPEN +
-               "| ID | Item | Part number | Supplier | AUD | Basis | Why | Stage | Note |\n|---|---|---|---|---|---|---|---|---|\n")
+        check += (f"| {it['id']} | {link(it)} | {it['price_aud']:,.2f} | {it['price_basis']} | {it['checked_at']} | "
+                  f"{_cell(it['check'])} | {_cell(it.get('pass_mark'))} | {_cell(it['why'])} | {it['stage']} | {_cell(it.get('note'))} |\n")
+    check += SUMS_CLOSE + (f"If every line were bought it would come to AUD {_aud(T['check'])}. That is a note, not a total: each "
+                           "line is an only-if step, priced as if it were needed.")
+    opt = ("Extras the plan does not need. Not counted.\n\n" + SUMS_OPEN +
+           "| ID | Item | Part number | Supplier | AUD | Basis | Why | Stage | Note |\n|---|---|---|---|---|---|---|---|---|\n")
     for it in rows["optional"]:
-        out.append(f"| {it['id']} | {link(it)} | {_cell(it.get('part_number'))} | {_cell(it.get('supplier'))} | "
-                   f"{it['price_aud']:,.2f} | {it['price_basis']} | {_cell(it['why'])} | {it['stage']} | {_cell(it.get('note'))} |\n")
-    out.append(SUMS_CLOSE)
-    return out
+        opt += (f"| {it['id']} | {link(it)} | {_cell(it.get('part_number'))} | {_cell(it.get('supplier'))} | "
+                f"{it['price_aud']:,.2f} | {it['price_basis']} | {_cell(it['why'])} | {it['stage']} | {_cell(it.get('note'))} |\n")
+    opt += SUMS_CLOSE
+    return [_details("the-build", f"The build, {len(rows['build'])} lines, and its cuts", _mdx(build)),
+            _details("check-list", f"Check list, {len(rows['check'])} lines", _mdx(check)),
+            _details("optional-extras", f"Optional extras, {len(rows['optional'])} lines", _mdx(opt))]
 
 
 def _car_totals_table(data, T):
@@ -202,91 +207,97 @@ def _car_totals_table(data, T):
         f"-{_aud(T['closing_saving'])} |\n"
         f"| The build with {', '.join(T['closing'])} and the allowance | {_aud(T['with_closing'])} |\n")
     pct = T["allowance_pct"]
-    out = ["\n### Totals\n\n<div data-sheet-sum=\"off\">\n\n| Total | AUD |\n|---|---|\n"
-           f"| The build | {_aud(T['build'])} |\n"
-           f"| Allowance, {pct['listing']} % of listed prices and {pct['estimate']} % of estimates | {_aud(T['allowance'])} |\n"
-           f"| The build with its allowance | {_aud(T['with_contingency'])} |\n"
-           f"| Leonard's figure for the car build | {_aud(T['budget'])} |\n"
-           f"| {over} that figure, with the allowance | {_aud(abs(T['gap']))} |\n" + closing_rows +
-           f"| Less every cut, with its share of the allowance | -{_aud(T['cuts'])} |\n"
-           f"| The build with every cut and the allowance | {_aud(T['with_cuts'])} |\n"
-           f"| Check list, if every line were bought (not counted) | {_aud(T['check'])} |\n"
-           f"| Optional extras (not counted) | {_aud(T['optional'])} |\n\n</div>\n\n"]
-    if T["gap"] > 0:
-        one = len(T["closing"]) == 1
-        out.append(("Only every cut together closes" if every else f"{_names(T['closing'])} closes" if one
-                    else f"{_names(T['closing'])} close") + f" the gap to Leonard's AUD {_aud(T['budget'])}, "
-                   + ("taken only if its condition holds" if one else "each taken only if its condition holds")
-                   + " (see the cuts below). ")
-    else:
-        out.append(f"The build with its allowance is under Leonard's AUD {_aud(T['budget'])}, so it needs no cut. ")
-    out.append("The truck's purchase, the bike box, the trailer and Leonard's labour are outside these figures (see the cost table on "
-               "the [home page](../)).\n\n")
-    return out
+    table = ("<div data-sheet-sum=\"off\">\n\n| Total | AUD |\n|---|---|\n"
+             f"| The build | {_aud(T['build'])} |\n"
+             f"| Allowance, {pct['listing']} % of listed prices and {pct['estimate']} % of estimates | {_aud(T['allowance'])} |\n"
+             f"| The build with its allowance | {_aud(T['with_contingency'])} |\n"
+             f"| Leonard's figure for the car build | {_aud(T['budget'])} |\n"
+             f"| {over} that figure, with the allowance | {_aud(abs(T['gap']))} |\n" + closing_rows +
+             f"| Less every cut, with its share of the allowance | -{_aud(T['cuts'])} |\n"
+             f"| The build with every cut and the allowance | {_aud(T['with_cuts'])} |\n"
+             f"| Check list, if every line were bought (not counted) | {_aud(T['check'])} |\n"
+             f"| Optional extras (not counted) | {_aud(T['optional'])} |\n\n</div>\n\n")
+    return _details("totals", "Totals", table)
+
+
+# the sections of VEHICLE.md the Truck page takes, the stage table and the lists rendered from the YAML in place of
+# its own tables, so the page types no figure itself
+VEHICLE_KEEP = ("Summary", "Stage plan", "Limits to build and drive to", "Legal path", "Open points and the assumption used")
 
 
 def tow_vehicle_page():
-    """The Tow vehicle page: VEHICLE.md's summary, its comparison with the LandCruiser plan and its stage plan with the
-    stage table, then the build, the check list and the optional extras as three spreadsheets with the totals, all from
-    data/vehicle/vehicle-parts.yaml, then VEHICLE.md's limits, legal path, decisions and open points. The URL stays
-    /tow-vehicle/ so earlier links still work."""
+    """The Truck page (URL /tow-vehicle/, so earlier links still work): what the truck is and why, the numbers that
+    matter, the stage table with each stage's lines added up from data/vehicle/vehicle-parts.yaml, Leonard's power
+    choice in VEHICLE.md's own words, the towing figures and checks from the ute's model, and then, closed, the three
+    lists, the totals, the stages in detail, the limits, the legal path and the open points. VEHICLE.md is linked as the
+    full plan. An MDX page, so it can show the ute's model figures and the check summary."""
     plan = (ROOT / "VEHICLE.md").read_text(encoding="utf-8")
     data = yaml.safe_load((ROOT / "data" / "vehicle" / "vehicle-parts.yaml").read_text(encoding="utf-8"))
-    T = car_totals(data, project()["car_build"]["budget_aud"])
+    proj = project()
+    T = car_totals(data, proj["car_build"]["budget_aud"])
     data["computed"] = {k: v for k, v in T.items() if k != "sums"}
     (GEN / "vehicle.json").write_text(json.dumps(data, indent=1, default=str))
     S = T["sums"]
     get = lambda *k: S.get(k, 0.0)
-    out = ["---\ntitle: Tow vehicle\ndescription: 'The Ford Ranger Super Duty single cab chassis that tows the trailer: the purchase, "
-           "the stages, every line with its price, reason and stage, the totals against the LandCruiser plan it replaces, the "
-           "limits, the power stage and its legal path.'\n---\n\n",
-           "The tow vehicle is a near-new Ford Ranger Super Duty single cab chassis, bought rather than rebuilt, with both "
-           "motorbikes in the [bike box](../ute-garage/) on its chassis. It replaced the LandCruiser VDJ79 build on 22 Nov 2026 "
-           "(research report 31). The plan is `VEHICLE.md`, and every part and paid job is a line in "
-           "`data/vehicle/vehicle-parts.yaml` on one of three lists: the build, which is priced and counted, the check list of lines "
-           "bought only if a check calls for them, and the optional extras. The 3D model of the truck with its box is on the "
-           "[Bike box](../ute-garage/#3d-model) page and the general arrangement is drawing [CT-701](../drawings/#ct-701).\n\n"]
-    secs = dict(zip(VEHICLE_TOP + VEHICLE_END, _sections(plan, VEHICLE_TOP + VEHICLE_END)))
-    out.append(secs["Summary"] + "\n")
-    out.append(secs["The truck against the LandCruiser plan"] + "\n")
+    lim = json.loads((BUILD / "trailer" / "trailer.json").read_text())["tow_vehicle"]["limits"]
+    secs = dict(zip(VEHICLE_KEEP, _sections(plan, VEHICLE_KEEP)))
+    summary = [p for p in secs["Summary"].split("\n\n")[1:] if p.strip()]
+    choice = next(p for p in summary if "option for Leonard" in p or "Leonard asked for" in p)
+    over = "over" if T["gap"] > 0 else "under"
+    out = ["---\ntitle: Truck\ntableOfContents:\n  maxHeadingLevel: 2\ndescription: 'The Ford Ranger Super Duty single cab chassis that tows the trailer and carries the "
+           "bike box: why this truck, what it costs, its four stages, Leonard''s power choice, and every line of its "
+           "upgrades with its price, reason and stage.'\n---\n\n",
+           "import CheckSummary from '../../components/CheckSummary.astro';\n"
+           "import Ute from '../../components/Ute.astro';\n"
+           "import { withBase } from '../../lib/url';\n\n",
+           "The tow vehicle is a near-new Ford Ranger Super Duty single cab chassis, bought rather than rebuilt. Ford's own "
+           "ratings carry the bike box and tow the trailer, so it needs no GVM kit, no GCM revision and no engine work. It "
+           "replaced the LandCruiser VDJ79 rebuild on 22 Nov 2026 (decision H29). The full plan is "
+           "[VEHICLE.md](https://github.com/LeonardALQ/camper-trailer/blob/main/VEHICLE.md), and every part and paid job is a "
+           "line in `data/vehicle/vehicle-parts.yaml`.\n\n",
+           f"- Price: AUD {_aud(proj['truck']['purchase_aud'])} near-new, with NSW duty (research report 31).\n"
+           f"- Ford's ratings: {lim['gvm_kg']:,} kg GVM, {lim['rear_axle_kg']:,} kg on the rear axle, "
+           f"{lim['braked_towing_kg']:,} kg braked towing and {lim['gcm_kg']:,} kg GCM.\n"
+           f"- Upgrades: AUD {_aud(T['build'])}, or AUD {_aud(T['with_contingency'])} with their allowance, AUD "
+           f"{_aud(abs(T['gap']))} {over} Leonard's AUD {_aud(T['budget'])} for them.\n"
+           f"- Stages: {data['stages'][0]['id']} to {data['stages'][-1]['id']}, each leaving the truck registered and drivable, "
+           "the power stage last.\n\n",
+           "<CheckSummary of=\"truck\" />\n\n",
+           "<a href={withBase('/drawings/#ct-701')}><img src={withBase('/drawings/CT-701-preview.png')} alt=\"Drawing CT-701: "
+           "the truck with the bike box, kerb-side elevation, plan and rear view\" loading=\"lazy\" /></a>\n\n"
+           "The 3D model of the truck with its box is on the [Bike box](../ute-garage/#3d-model) page.\n\n"]
     rows = ("| Stage | Work | Build AUD | Check list AUD | Optional AUD | Paid labour | Downtime (est.) | "
             "The truck can then |\n|---|---|---|---|---|---|---|---|\n")
     for st in data["stages"]:
         rows += (f"| {st['id']} | {_cell(st.get('work'))} | " +
                  " | ".join(_cents(get("stage", st["id"], s)) for s in STATUSES) +
                  f" | {_cell(st.get('labour'))} | {_cell(st.get('downtime'))} | {_cell(st['can_do'])} |\n")
-    head, rest = secs["Stage plan"].split("\n", 1)
-    out.append(head + "\n\nEach stage's lines added up by list, from the YAML. The sheet's footer gives the totals.\n\n" + _sums(rows) +
-               _drop_first_table(rest) + "\n")
-    out.append("## Parts list\n\nEvery line of `data/vehicle/vehicle-parts.yaml`, AUD including GST, the line total, sorted into three "
-               "lists by research report 31, with the power stage's emissions tests from report 32. Basis is listing (read from a supplier or regulator page) or estimate. "
-               "Priority: " + ", ".join(f"{p} {d[0].lower() + d[1:]}" for p, d in PRIORITIES.items()) + ". Select rows to total them "
-               "in the footer, or sort and filter by stage or priority.\n\n")
+    rest = _drop_first_table(secs["Stage plan"].split("\n", 1)[1]).strip()
+    after, detail = (rest.split("\n### ", 1) + [""])[:2]
+    out.append("## Stages\n\nEach stage's lines added up by list. The sheet's footer gives the totals.\n\n" + _mdx(_sums(rows)) +
+               _mdx(after.strip()) + "\n\n")
+    out.append("## Leonard's power choice\n\n" + _mdx(choice.strip()) + "\n\n")
+    out.append("## Towing\n\n<Ute kind=\"summary\" />\n\n" +
+               _details("load-cases", "The truck's load cases",
+                        "Case UC3 is the heaviest: towing with both bikes in the box and the trailer's heaviest towball with "
+                        "growth on the ball. The static stability factor (SSF) is half the track divided by the centre of "
+                        "gravity height, and a lower SSF means a higher risk of rolling over.\n\n<Ute kind=\"cases\" />"))
+    out.append("## Parts list\n\nEvery line in AUD including GST, sorted into three lists by research report 31, with the power "
+               "stage's emissions tests from report 32. Basis is listing (read from a supplier or regulator page) or estimate. "
+               "Priority: " + ", ".join(f"{p} {d[0].lower() + d[1:]}" for p, d in PRIORITIES.items()) + ". Select rows to "
+               "total them in the footer, or sort and filter by stage or priority.\n\n")
     out += _car_lists(data, T)
-    out += _car_totals_table(data, T)
-    heads = " | ".join(f"{LISTS[s]} AUD" for s in STATUSES)
-    out.append("#### By priority\n\n" + SUMS_OPEN + f"| Priority | What it is for | {heads} |\n|---|---|---|---|---|\n")
-    for p, d in PRIORITIES.items():
-        out.append(f"| {p} | {d} | " + " | ".join(_cents(get("priority", p, s)) for s in STATUSES) + " |\n")
-    out.append(SUMS_CLOSE + "#### By stage\n\n" + SUMS_OPEN + f"| Stage | Name | {heads} |\n|---|---|---|---|---|\n")
-    for st in data["stages"]:
-        out.append(f"| {st['id']} | {_cell(st['name'])} | " + " | ".join(_cents(get("stage", st["id"], s)) for s in STATUSES) + " |\n")
-    out.append(SUMS_CLOSE + "#### By system\n\n" + SUMS_OPEN + f"| System | {heads} |\n|---|---|---|---|\n")
-    for key in dict.fromkeys(it["system"] for it in data["items"]):
-        out.append(f"| {SYSTEMS.get(key, key)} | " + " | ".join(_cents(get("system", key, s)) for s in STATUSES) + " |\n")
-    out.append(SUMS_CLOSE + "### Cuts\n\nEach cut applies only if its condition holds, and it saves its line with that line's share of "
-               "the allowance.\n\n" + SUMS_OPEN + "| Cut | What | Replaces | Saves AUD | With its allowance AUD | Risk |\n"
-               "|---|---|---|---|---|---|\n")
-    for c in data["cuts"]:
-        out.append(f"| {c['id']} | {_cell(c['name'])} | {c['replaces']} | {c['saving_aud']:,.0f} | {T['cut_saves'][c['id']]:,.0f} | "
-                   f"{_cell(c.get('risk'))} |\n")
-    out.append(SUMS_CLOSE + "### Lines left out\n\nNot counted in any total.\n\n" + SUMS_OPEN + "| Item | AUD | Why |\n|---|---|---|\n")
-    for it in data.get("removed", []):
-        out.append(f"| {_cell(it['name'])} | {it['price_aud']:,.2f} | {_cell(it['reason'])} |\n")
-    out.append(SUMS_CLOSE)
-    for name in VEHICLE_END:
-        out.append(secs[name].replace("`vehicle-parts.yaml`", "the parts list above") + "\n")
-    (DOCS / "tow-vehicle.md").write_text("".join(out), encoding="utf-8")
+    out.append(_car_totals_table(data, T))
+    out.append("## Engineering detail\n\n")
+    if detail:
+        out.append(_details("the-stages-in-detail", "The stages in detail, and the 250 hp option",
+                            _mdx("### " + detail.strip())))
+    for name, id_ in (("Limits to build and drive to", "limits"), ("Legal path", "legal-path"),
+                      ("Open points and the assumption used", "open-points")):
+        body = secs[name].split("\n", 1)[1].replace("`vehicle-parts.yaml`", "the parts list above")
+        out.append(_details(id_, name, _mdx(body)))
+    (DOCS / "tow-vehicle.md").unlink(missing_ok=True)
+    (DOCS / "tow-vehicle.mdx").write_text("".join(out), encoding="utf-8")
     return len(data["items"])
 
 
@@ -351,8 +362,8 @@ def project_costs(box_totals, proj=None) -> dict:
     bt = box_totals
     rows = [
         dict(id="truck", part="Truck purchase (Ranger Super Duty)", basis=p["truck"]["basis"], before=p["truck"]["purchase_aud"],
-             contingency=0, total=p["truck"]["purchase_aud"], link="/tow-vehicle/#s0-buy-inspect-and-weigh",
-             link_text="Stage S0, buy, inspect and weigh"),
+             contingency=0, total=p["truck"]["purchase_aud"], link="/tow-vehicle/#stages",
+             link_text="Truck, its price and stages"),
         dict(id="car", part="Truck upgrades", basis="The build list with its allowance (research report 31)",
              before=car["build"], contingency=car["allowance"], total=car["with_contingency"], link="/tow-vehicle/#the-build",
              link_text="Upgrade list"),
@@ -398,6 +409,125 @@ RESEARCH_STATUS = {
     31: "Current, 23 Nov 2026, with a note of 24 Nov 2026. The Ranger Super Duty behind `VEHICLE.md`, which replaced the LandCruiser plan of reports 14 to 16, 26 and 27. Report 32 replaces its emissions path and its turbo's ceiling",
     32: "Current, 24 Nov 2026, recalibrated the same day. The power stage at about 250 kW and the time to 100 km/h towing, for Leonard's choice of level, and the emissions tests `VEHICLE.md` now prices for stage S3",
 }
+
+
+LOG_DAY = re.compile(r"^## (?:(\d{1,2} \w{3}), )?(\d\d:\d\d)\s*$")
+H_IN_TITLE = re.compile(r"\bH(\d+[a-z]?)\b")
+# Leonard's open choices: the decisions and open points in the plans that leave a step for him to decide
+CHOICE = re.compile(r"Leonard's (?:option|rule|decision|choice|go)|Leonard accepts|for Leonard to")
+
+
+def _h_key(h):
+    m = re.match(r"(\d+)([a-z]?)", h)
+    return int(m.group(1)), m.group(2)
+
+
+def _log(text):
+    """docs/decisions.md as its preamble and its entries, each entry (day, time, heading, body) in the file's order. The
+    first entries carry a time only, on 20 Nov 2026."""
+    parts = re.split(r"(?m)^(?=## )", text)
+    pre, entries, day = parts[0], [], "20 Nov"
+    for p in parts[1:]:
+        head, body = (p.split("\n", 1) + [""])[:2]
+        m = LOG_DAY.match(head)
+        if m and m.group(1):
+            day = m.group(1)
+        entries.append((day, m.group(2) if m else "", head[3:].strip(), body.strip()))
+    return pre, entries
+
+
+def _decision_list(entries):
+    """The decisions H1 onwards, as they stand. TRAILER.md's Decisions section gives the trailer's in one line each,
+    kept up to date with the design. Every other number takes the first log entry that names it in a bullet's title,
+    with its first sentence. Each ends with the days of the log entries that set or change it."""
+    days, first, replaced = {}, {}, {}
+    for day, time, _, body in entries:
+        for ln in body.splitlines():
+            if not ln.startswith("- "):
+                continue
+            title, _, rest = ln[2:].partition(":")
+            m = re.search(r"\(H(\d+)[^)]*\breplaces ([^)]*)\)", title)
+            for h in H_IN_TITLE.findall(m.group(2)) if m else []:
+                replaced.setdefault(h, f"H{m.group(1)}")
+            for h in H_IN_TITLE.findall(title):
+                days.setdefault(h, [])
+                if day not in days[h]:
+                    days[h].append(day)
+                if h not in first:
+                    sentence = re.split(r"(?<=[a-z0-9)])\. ", rest.strip(), maxsplit=1)[0].rstrip(".")
+                    first[h] = (re.sub(r"\s*\([^)]*\)\s*$", "", re.sub(r"\(H\d+[a-z]?[^)]*\)", "", title)).strip(), sentence)
+    trailer = (ROOT / "TRAILER.md").read_text(encoding="utf-8")
+    section = trailer.split("\n## Decisions\n", 1)[1].split("\n## ", 1)[0]
+    lines, done = [], set()
+    for ln in section.splitlines():
+        if ln.startswith("- H"):
+            nums, _, what = ln[2:].partition(":")
+            hs = [h.strip()[1:] for h in nums.split(",")]
+            done.update(hs)
+            lines.append((_h_key(hs[0]), nums.strip(), what.strip(), hs))
+    for h, (title, sentence) in first.items():
+        if h not in done:
+            by = f" {replaced[h]} replaces it." if h in replaced else ""
+            lines.append((_h_key(h), f"H{h}", f"{title[0].upper() + title[1:]}: {sentence}.{by}", [h]))
+    out = []
+    for _, nums, what, hs in sorted(lines):
+        seen = []
+        for h in hs:
+            for d in days.get(h, []):
+                if d not in seen:
+                    seen.append(d)
+        log = ", ".join(f"[{d}](#log-{d.lower().replace(' ', '-')})" for d in seen)
+        out.append(f"- {nums}: {what}" + (f" Log: {log}." if log else "") + "\n")
+    return out
+
+
+def _open_choices():
+    """The decisions and open points in VEHICLE.md and TRAILER.md that leave a step for Leonard to decide, in their
+    own words."""
+    out = []
+    plan = (ROOT / "VEHICLE.md").read_text(encoding="utf-8")
+    for row in plan.split("\n## Decisions\n", 1)[1].split("\n## ", 1)[0].splitlines()[2:]:
+        cells = [c.strip() for c in row.strip("|").split("|")]
+        if len(cells) == 2 and CHOICE.search(row):
+            out.append(f"- Truck: {cells[0]}. {cells[1].rstrip('.')}.\n")
+    for name, part in (("VEHICLE.md", "Truck"), ("TRAILER.md", "Trailer")):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        opens = text.split("\n## Open points and the assumption used\n", 1)[1].split("\n## ", 1)[0]
+        for item in re.split(r"(?m)^\d+\. ", opens)[1:]:
+            item = " ".join(item.split())
+            if CHOICE.search(item):
+                out.append(f"- {part}: {item}\n")
+    return out
+
+
+def decisions_page():
+    """The Decisions page: the decisions H1 onwards as they stand, Leonard's open choices, then the dated log of
+    docs/decisions.md, one closed section a day, the newest day first and the newest entry first within it. Each entry
+    keeps its heading, so a link to it (#21-nov-0019) still lands, opening its day."""
+    text = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
+    text = re.sub(r"\A#\s+[^\n]*\n", "", text, count=1)
+    pre, entries = _log(text)
+    intro, _, ask = pre.strip().partition("\n\n")
+    by_day = {}
+    for e in entries:
+        by_day.setdefault(e[0], []).append(e)
+    out = ["---\ntitle: 'Decisions'\ntableOfContents:\n  maxHeadingLevel: 2\n---\n\n",
+           "Leonard's decisions set the design, and the dated log below records each one with its reason. A later entry "
+           "overrides an earlier one where it says so. The log is copied from `docs/decisions.md` in the repository.\n\n",
+           "## The owner's decisions\n\n", *_decision_list(entries), "\n",
+           "## Open choices\n\nThe steps the plans leave for Leonard to decide, in their own words.\n\n", *_open_choices(), "\n",
+           "## The log\n\n", intro.strip() + "\n\n",
+           "<details id=\"leonards-ask\">\n<summary>Leonard's ask of 20 Nov 2026 and how it is read</summary>\n\n" + ask.strip() +
+           "\n\n</details>\n\n"]
+    for day in reversed(list(by_day)):
+        es = by_day[day]
+        out.append(f"<details id=\"log-{day.lower().replace(' ', '-')}\">\n<summary>{day} 2026, {len(es)} "
+                   f"{'entry' if len(es) == 1 else 'entries'}</summary>\n\n")
+        for _, _, head, body in reversed(es):
+            out.append(f"### {head}\n\n{body}\n\n")
+        out.append("</details>\n\n")
+    (DOCS / "decisions.md").write_text("".join(out), encoding="utf-8")
+    return len(entries)
 
 
 def research_index():
@@ -463,11 +593,8 @@ def main():
         cairosvg.svg2png(url=str(BUILD / "drawings" / f"{n}.svg"),
                          write_to=str(SITE / "public" / "drawings" / f"{n}-preview.png"), output_width=1754)
 
-    # the decision record, from docs/decisions.md, with its first heading moved into the title
-    text = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
-    text = re.sub(r"\A#\s+[^\n]*\n", "", text, count=1)
-    (DOCS / "decisions.md").write_text("---\ntitle: 'Decisions'\n---\n\n"
-                                       "Copied from `docs/decisions.md` in the repository.\n" + text, encoding="utf-8")
+    # the decision record, from docs/decisions.md, led by the decisions as they stand and the open choices
+    decisions_page()
 
     # the tow vehicle page (URL /tow-vehicle/) and the bike box's parts list
     n_parts = tow_vehicle_page()
@@ -489,7 +616,7 @@ def main():
         # the YAML files beside a report are in the repository only, so name them instead of linking
         text = re.sub(r"\[[^\]]+\]\((\d\d-[a-z0-9-]+\.yaml)\)", r"`research/\1`", text)
         archived = ("Archived (decision H9): the record from before the LandCruiser 79 plan, kept as written. Where it differs "
-                    "from the Car build, Bike box and Trailer pages, those pages are current.\n\n" if order <= 11 else "")
+                    "from the Truck, Bike box and Trailer pages, those pages are current.\n\n" if order <= 11 else "")
         body = (f"---\ntitle: '{title}'\nsidebar:\n  order: {order}\n---\n\n" + archived +
                 f"Research report {fname[:2]}, copied from `research/{fname}` apart from its first heading.\n\n"
                 + text)

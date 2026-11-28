@@ -2,7 +2,7 @@
 and the days it says the water lasts follow from it.
 
 The live texts are the measurement sheet, the parts list, the load cases' other texts, TRAILER.md with its decision list (I2-56),
-and the Trailer and Measurements pages. A sentence about an earlier plate or an earlier figure ("was", "before", "until",
+and the Trailer, Water and Measurements pages. A sentence about an earlier plate or an earlier figure ("was", "before", "until",
 "the 3,500 kg plate") is history and is left alone. Each load case's own text names that case's water instead: its fresh
 water `water_l`, its grey water if it carries the grey tank, and the two together.
 """
@@ -24,8 +24,8 @@ GREY = re.compile(NUM + r" L of grey water\b", re.I)
 DAILY = re.compile(NUM + r" L a day\b", re.I)
 LASTS = re.compile(NUM + r" L (?:aboard )?lasts about (\d+(?:\.\d+)?) days", re.I)
 HISTORY = re.compile(r"\b(?:was|were|before|until|earlier)\b|3,500 kg plate|at 3,500 kg", re.I)
-PAGES = ("site/src/content/docs/trailer.mdx", "site/src/content/docs/measurements.mdx", "site/src/components/Trailer.astro",
-         "site/src/components/Measurements.astro")
+PAGES = ("site/src/content/docs/trailer.mdx", "site/src/content/docs/plumbing.mdx", "site/src/content/docs/measurements.mdx",
+         "site/src/components/Trailer.astro", "site/src/components/Measurements.astro")
 
 
 def _strings(node, where):
