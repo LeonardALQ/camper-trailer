@@ -112,6 +112,10 @@ params:
   deck_z: floor_z + bed_day_h + bed_state * (bed_night_h - bed_day_h)   # platform underside
   mattress_z: deck_z + deck_t + underlay_t                               # mattress underside
   bed_rail_u: 262            # front pair of HappiJac rails from the front wall's inner face, the rear pair 1,067 mm behind
+  bed_rail_w: 67             # each rail a C-channel 2 5/8 in wide (a HappiJac C-channel listed by Young Farts RV Parts)
+  bed_rail_h: 1575           # the 42 in kit's rail frame, 62 in high (RV Surplus Parts' listing), hung from the drive
+  bed_plat_l: 1550           # platform length along the trailer, 10 mm past the mattress at each end
+  bed_sup_l: 1524            # Lippert's 60 in bed support rail (94-360B) on each wall, under all but 13 mm at each end
   desk_top_h: 730            # desk top above the floor (H1)
   # the kitchen on the road side and the battery plinth on the kerb side (reports 20 and 21)
   kit_d: 600                 # kitchen depth from the road-side wall
@@ -893,19 +897,29 @@ items:
 
   # ================================================================ bed and desk zone, u 0 to 1,590 (H1, research report 21 sections 1 and 2)
   - id: LB-04
-    name: Lift bed rail, Lippert HappiJac 42 in kit, C-channel with its trolley and support rail, on the side wall
-    model: {name: happijac_rail, front: in_y, deck: deck_z, extras: [{name: happijac_support_rail, front: in_y, when: 1 - k, box: [in_x0 + bed_rail_u - 25, s * (half_in - 20) - (s + 1) * 20, deck_z - 45, 1117, 40, 45]}]}
-    material: "Steel C-channel rail, chain and trolley (est.)"
+    name: Lift bed rail, Lippert HappiJac 42 in kit, black C-channel with its trolley and tab bracket, on the side wall
+    model: {name: happijac_rail, front: in_y, deck: deck_z}
+    material: "Steel C-channel rail in black powder coat, nickel-plated chain and trolley (Lippert's owner's manual)"
     system: bed
-    price: {aud: 4049, basis: listing, converted_from: "USD 2,374.99 before tax, plus 10 % GST", url: "https://www.rvsurplusparts.net/complete-happijac-electric-bed.html", date: 2026-11-20, note: "The whole Lippert HappiJac 42 in kit: four rails, trolleys, support rails, motor, shaft, chains and controller. Freight is in the import freight line"}
+    price: {aud: 4049, basis: listing, converted_from: "USD 2,374.99 before tax, plus 10 % GST", url: "https://www.rvsurplusparts.net/complete-happijac-electric-bed.html", date: 2026-11-20, note: "The whole Lippert HappiJac 42 in kit: four rails, trolleys, tab brackets, two 44 in support rails, motor, shaft, chains and controller. Freight is in the import freight line"}
     zone: inside
     for: {k: [0, 1], s: [1, -1]}
-    box: [in_x0 + bed_rail_u - 25 + k * 1067, s * half_in, floor_z + 375, 50, -s * 20, interior_h - 375]
-    mass: {basis: declared, unit_kg: 7.0, maturity: estimate, source: "https://www.rvsurplusparts.net/complete-happijac-electric-bed.html", note: "Report 21 section 1.4: the kit 35 kg (est., report 04's 30 to 45 kg), 28 kg of it in the four rails, trolleys and support rails"}
-    note: Rails 1,067 mm apart along each side wall, screwed into the RHS hardpoints (LB-06). 204 kg moving and 272 kg static per platform (Lippert).
+    box: [in_x0 + bed_rail_u - bed_rail_w / 2 + k * 1067, s * half_in, ceiling_z - 40 - bed_rail_h, bed_rail_w, -s * 20, bed_rail_h]
+    mass: {basis: declared, unit_kg: 5.63, maturity: estimate, source: "https://www.rvsurplusparts.net/complete-happijac-electric-bed.html", note: "Report 21 section 1.4: the kit 35 kg (est., report 04's 30 to 45 kg), 28 kg of it in the four rails, trolleys and support rails. Less the two 44 in support rails, 5.5 kg (est., 2 x 2 x 1/8 in angle at 2.45 kg/m), which LB-04S replaces"}
+    note: Rails 1,067 mm apart along each side wall, 62 in long from the drive's tubes down to 385 mm above the floor, screwed into the RHS hardpoints (LB-06). 204 kg moving and 272 kg static per platform (Lippert).
+  - id: LB-04S
+    name: Lift bed support rails, two Lippert HappiJac 60 in bed support rails (94-360B) on the kit's tab brackets
+    model: {name: happijac_support_rail, front: in_y, trolley_x: [in_x0 + bed_rail_u, in_x0 + bed_rail_u + 1067], box: [in_x0 + 20 + (bed_plat_l - bed_sup_l) / 2, half_in - 80, deck_z - 60, bed_sup_l, 60, 60],
+            extras: [{name: happijac_support_rail, front: in_y, trolley_x: [in_x0 + bed_rail_u, in_x0 + bed_rail_u + 1067], box: [in_x0 + 20 + (bed_plat_l - bed_sup_l) / 2, -half_in + 20, deck_z - 60, bed_sup_l, 60, 60]}]}
+    material: "Steel angle 2 x 2 x 1/8 in, black (est., from Lippert's 8 lb shipping mass), in place of the kit's 44 in ones"
+    system: bed
+    price: {aud: 210, basis: listing, converted_from: "USD 61.65 each before tax, plus 10 % GST", url: "https://pantherrvproducts.com/hap-563/", date: 2026-11-28, note: "Two at USD 61.65 (Panther RV, Lippert's own listing USD 98.95). Ordered with the kit, so freight is in the import freight line"}
+    point: [in_x0 + 20 + bed_plat_l / 2, 0, deck_z - 20]
+    mass: {basis: declared, total_kg: 7.47, maturity: calculated, source: "https://www.lippert.com/happijac-bed-support-rail-60in-black-94-360b-273322", note: "Two 1.524 m lengths of 2 x 2 x 1/8 in steel angle, 312.5 mm2 at 7.85 t/m3 (calculated, est. section). Lippert ships each at 8 lb"}
+    note: "Each pins to the tab brackets on its wall's two upper trolleys with the kit's clevis pins, washers and hairpins (Lippert's OEM manual ccd-0002668, fig. 12), and carries the platform's edge for 1,524 of its 1,550 mm, 13 mm short of each end. The kit's 44 in rails (1,118 mm) would leave 216 mm free at each end, past the 8 in (203 mm) a queen frame on this kit leaves past them (RV Surplus Parts' listing)"
   - id: LB-04M
     name: Lift bed motor with its brake, connecting shaft, chains and controller, at the rail tops
-    model: {name: happijac_drive, shaft_u: 558, box: [in_x0 + bed_rail_u - 25, -half_in, ceiling_z - 70, 1117, 2 * half_in, 70]}
+    model: {name: happijac_drive, shaft_u: 558 + bed_rail_w / 2 - 25, box: [in_x0 + bed_rail_u - bed_rail_w / 2, -half_in, ceiling_z - 70, 1067 + bed_rail_w, 2 * half_in, 70]}
     material: "12 V DC gearmotor, steel shaft and chain (est.)"
     system: bed
     price: {aud: 0, basis: listing, included_in: LB-04, date: 2026-11-20, note: "In the HappiJac kit"}
@@ -938,11 +952,11 @@ items:
     system: bed
     price: {aud: 1200, basis: estimate, url: "https://www.chemical-concepts.com/wp-content/uploads/2023/09/Compocel-AL-TDS.pdf", date: 2026-11-20, note: "One-off 40 mm aluminium honeycomb panel with edge trim (research report 21)"}
     zone: inside
-    box: [in_x0 + 20, -half_in + 20, deck_z, 1550, 2 * half_in - 40, deck_t]
+    box: [in_x0 + 20, -half_in + 20, deck_z, bed_plat_l, 2 * half_in - 40, deck_t]
     parts:
       - {item: "Panel 3.55 m2 at 5.46 kg/m2 (CEL Compocel AL build, or PanelMate in WA)", kg: 19.4, basis: calculated, source: "https://www.chemical-concepts.com/wp-content/uploads/2023/09/Compocel-AL-TDS.pdf"}
       - {item: Edge trim, kg: 1.5, basis: estimate}
-    note: Spans wall to wall on the support rails. 7.5 mm deflection (L/307) with two people (report 21 section 1.3).
+    note: Spans wall to wall on the two 60 in support rails (LB-04S), which carry each long edge for all but 13 mm at each end. 7.5 mm deflection (L/307) with two people (report 21 section 1.3).
   - id: LB-02
     name: Ventilated underlay, HyperVent 19 mm
     material: "Polyester 3D spacer mat"

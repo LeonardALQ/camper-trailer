@@ -44,7 +44,7 @@ The cases follow report 11 and CHASSIS.md. Each panel is checked as a one-way sp
 | LC3, LC4 | 0.8 g braking, 0.5 g sideways, on the mounts | Mount bolt shear and tension | Report 11 |
 | LC5a | 15.1 kNm of twist between the axles at the 4,000 kg plate, travelling | Mounts, skins, joints and the rear wall under the body's share | Report 11, report 12 section 4 |
 | LC5b | A corner steady wound to 875 kg at tare, parked | As LC5a | Report 11 |
-| Inserts | The lift bed's rail screws at 1.5 times the 264 kg bed at night, the awning's roof bolts at 3 g and with the canopy open in a 60 km/h gust, the outdoor unit's cradle at 3 g down, 0.8 g along and 0.5 g sideways | Half the rated load, then a pull test (LR-09) | Report 02 MAT-05 |
+| Inserts | The lift bed's rail screws at 1.5 times the 266 kg bed at night, the awning's roof bolts at 3 g and with the canopy open in a 60 km/h gust, the outdoor unit's cradle at 3 g down, 0.8 g along and 0.5 g sideways | Half the rated load, then a pull test (LR-09) | Report 02 MAT-05 |
 | Cold night | -5 °C outside, 20 °C inside, the dew point held at 6 °C, -1.7 °C on the generators | Inside surface over each wall member, to its ends, at least 4 K above the dew point, at ISO 13788's Rsi of 0.25 m²K/W | Research report 19 section 5, ISO 13788 clause 4.4.1 |
 
 For LC5a and LC5b the checks take the larger of two bounds on the roof joint: the bonded roof carries shear and the body is a closed box, or the roof joint is neglected and the body is an open box. The chassis checks stay on the bare frame (CHASSIS.md), so they still hold if the mounts loosen.
@@ -195,7 +195,7 @@ The solar panels are in the roof group, the wet room tray in the wet room group,
 - Foam cores have a compressive modulus of 2.5 times their shear modulus, for the wrinkling stress.
 - MS polymer: 1.5 MPa in shear and 2.0 MPa in tension in the joiners, each used at half.
 - The roof uplift at 40 m/s is report 12's 6.3 kN scaled by area to 5.06 kN.
-- The lift bed's 32 rail screws carry 1.5 times the 264 kg bed at night, two people included.
+- The lift bed's 32 rail screws carry 1.5 times the 266 kg bed at night, two people included.
 - The M12 8.8 mount works at up to a third of its ultimate tension. The floor's top skin punches through at 60 MPa and the PVC insert at 6 MPa.
 - The wall members act only through their own stiffness, with no composite term through the core. The XPS behind them conducts at 0.035 W/mK and the GRP skins at 0.30 W/mK (est.).
 - Nothing on a side wall stands more than 40 mm proud of its skin: the S4 frames 21 mm (Dometic's drawing), the hoods, cowls and flush-mounted inlet boxes 30 mm and the entry door's handle 40 mm (est.). The awning's case sits on the roof 5 mm inside the kerb wall's skin.

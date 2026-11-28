@@ -6,29 +6,49 @@ from __future__ import annotations
 from . import ALU, BLACK, DARK, GREY, STEEL, product
 
 FABRIC = "#34495e"
+POWDER = "#2b2f33"     # Lippert's black powder coat on the rails, the support rails and the tab brackets
+GOLD = "#c9a227"       # the gold-coloured spacer block under each tab bracket (Lippert's OEM manual, fig. 11)
 
 
 @product("happijac_rail")
 def rail(fr, V, sp, b):
-    """One HappiJac rail: a 50 x 20 steel C-channel screwed through the wall's inner skin into its hardpoint, open to
-    the cabin, with the carriage inside it at the platform's height (Lippert's HappiJac manual)."""
+    """One HappiJac rail as Lippert builds it (OEM manual ccd-0002668, fig. 1 and 11): a black C-channel 2 5/8 in wide,
+    62 in long under the drive, its lips leaving a slot to the cabin. Eight 1/4 in screws through its web into the
+    wall's hardpoint, above and below the carriage's travel. The upper trolley rides inside at the platform's height,
+    its face in the slot."""
     W, D, H = fr.W, fr.D, fr.H
+    t, lip = 2.5, 21.0
     wc = sp["deck"] - fr.bx[2]                     # the platform's underside, from the rail's foot
-    return [("rail web", fr.box(0, D - 3, 0, W, 3, H), STEEL, 1.0),
-            ("rail flange", fr.box(0, 0, 0, 3, D - 3, H), STEEL, 1.0),
-            ("rail flange", fr.box(W - 3, 0, 0, 3, D - 3, H), STEEL, 1.0),
-            ("carriage", fr.box(4, 0, wc - 130, W - 8, D - 3, 170), DARK, 1.0)]
+    out = [("rail web", fr.box(0, D - t, 0, W, t, H), POWDER, 1.0),
+           ("rail flange", fr.box(0, 0, 0, t, D, H), POWDER, 1.0),
+           ("rail flange", fr.box(W - t, 0, 0, t, D, H), POWDER, 1.0),
+           ("rail lip", fr.box(0, 0, 0, lip, t, H), POWDER, 1.0),
+           ("rail lip", fr.box(W - lip, 0, 0, lip, t, H), POWDER, 1.0),
+           ("upper trolley", fr.box(4, t, wc - 130, W - 8, D - 2 * t, 170), DARK, 1.0),
+           ("upper trolley face", fr.box(lip + 1, 0, wc - 130, W - 2 * lip - 2, t, 170), DARK, 1.0)]
+    for w in (15, 45, 120, 200, H - 200, H - 120, H - 45, H - 15):
+        out.append(("rail screw", fr.cyl_v(W / 2, w, 6, D - t - 3, D - t), STEEL, 1.0))
+    return out
 
 
 @product("happijac_support_rail")
 def support_rail(fr, V, sp, b):
-    """The kit's support rail along one wall: a 40 x 45 x 4 angle under the platform's edge from the front carriage to
-    the rear one, bolted to each carriage through a tab out of the rail's open face."""
+    """Lippert's 60 in bed support rail along one wall (94-360B): a black 2 x 2 in steel angle under the platform's
+    edge for all but 13 mm at each end of it, its top leg carrying the platform and its face hanging on the cabin side.
+    At each upper trolley Lippert's tab bracket joins it to the carriage (OEM manual, fig. 11 and 12): the bracket's
+    leg screwed through the gold spacer block to the trolley, its tab under the rail's top leg and a clevis pin
+    through both, held below by its washer and hairpin."""
     W, D, H = fr.W, fr.D, fr.H
-    out = [("support rail, top leg", fr.box(0, 0, H - 4, W, D, 4), STEEL, 1.0),
-           ("support rail, wall leg", fr.box(0, D - 4, 0, W, 4, H - 4), STEEL, 1.0)]
-    for u0 in (0.0, W - 50):
-        out.append(("carriage tab", fr.box(u0 + 5, D - 4, 0, 40, 4, H - 4), DARK, 1.0))
+    a, t = 51.0, 3.2                               # the angle's legs and thickness
+    out = [("support rail, top leg", fr.box(0, 0, H - t, W, a, t), POWDER, 1.0),
+           ("support rail, face", fr.box(0, 0, H - a, W, t, a - t), POWDER, 1.0)]
+    for xc in sp["trolley_x"]:
+        uc = fr.uv(xc, fr.bx[1])[0]
+        out += [("spacer block", fr.box(uc - 11, D - 6, H - t - 3 - 50, 22, 6, 50), GOLD, 1.0),
+                ("tab bracket, leg", fr.box(uc - 19, D - 9, H - t - 3 - 50, 38, 3, 50), POWDER, 1.0),
+                ("tab bracket, tab", fr.box(uc - 19, 6, H - t - 3, 38, D - 12, 3), POWDER, 1.0),
+                ("clevis pin", fr.cyl_w(uc, 30, 4.8, H - t - 3, H), STEEL, 1.0),
+                ("clevis pin washer", fr.cyl_w(uc, 30, 9, H - t - 6, H - t - 3), STEEL, 1.0)]
     return out
 
 

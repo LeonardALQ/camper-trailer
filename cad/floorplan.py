@@ -430,7 +430,7 @@ class _Svg:
         self.text(x - 40 if left else x + 40 + 0.75 * T_DIM, (y0 + y1) / 2, label, T_DIM, "fp-t-dim", rot=-90)
 
 
-NOLABEL = ("WR-01", "EL-01", "EL-02", "LA-14F", "LB-02", "LB-03", "LB-04")   # floors, covered boxes and the bed's layers
+NOLABEL = ("WR-01", "EL-01", "EL-02", "LA-14F", "LB-02", "LB-03", "LB-04", "LB-04S")   # floors, covered boxes and the bed's layers
 BED_LINES = ("LB-01", "LB-02", "LB-03")   # the bed itself: the mattress, its underlay and the platform, not its drive
 
 

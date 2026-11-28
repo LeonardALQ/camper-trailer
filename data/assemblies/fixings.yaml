@@ -129,6 +129,10 @@ trailer:
     to: [BD-02, BD-08, "LB-04.*"]
     how: screwed
     why: "The HappiJac drive screws to the ceiling and drives the rails' shafts (Lippert's HappiJac guide)"
+  - lines: [LB-04S]
+    to: ["LB-04.*"]
+    how: screwed
+    why: "Each tab bracket screws through its spacer block to an upper trolley, and the support rail pins to the tabs (Lippert's OEM manual ccd-0002668, fig. 11 and 12)"
   - lines: [LA-11L]
     to: ["BD-03*", "BD-04*", WR-03]
     how: screwed
