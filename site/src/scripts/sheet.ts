@@ -822,7 +822,10 @@ class Sheet {
     text.replaceChildren();
     const rows = (k: number) => `${k} ${k === 1 ? 'row' : 'rows'}`;
     if (n) text.append(`${rows(n)} hidden and left out of this table's figures.`);
-    if (n && this.stale.size) text.append(` ${this.stale.size === 1 ? 'Its total row counts' : 'Its total rows count'} every row, so it is out until Show all.`);
+    if (n && this.stale.size) {
+      text.append(this.stale.size === 1 ? ' Its total row counts every row, so it is out until Show all.'
+        : ' Its total rows count every row, so they are out until Show all.');
+    }
     for (const s of from) {
       const name = norm(s.heading?.textContent ?? '') || 'another table';
       const a = document.createElement('a');
