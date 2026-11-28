@@ -210,11 +210,17 @@
   outline: 2px solid var(--sl-color-accent);
   outline-offset: 0;
 }
+/* On a touch screen the cross is always clear, and the area that takes the tap is about 30 px square, past the cross
+   itself, so the row keeps its height. */
 @media (hover: none), (pointer: coarse) {
   .sheet-hide {
-    width: 1.6rem;
-    height: 1.6rem;
+    position: relative;
     opacity: 0.8;
+  }
+  .sheet-hide::after {
+    content: '';
+    position: absolute;
+    inset: -0.35rem;
   }
 }
 .sl-markdown-content .sheet .sheet-hidden {
