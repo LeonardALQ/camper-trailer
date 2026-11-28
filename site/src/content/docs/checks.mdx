@@ -1,0 +1,67 @@
+---
+title: Checks
+description: Every design check of the trailer, its lamps, the truck and the bike box, with its limit, the value measured on the 3D model and its result.
+tableOfContents: false
+---
+
+import CheckSummary from '../../components/CheckSummary.astro';
+import Services from '../../components/Services.astro';
+import Trailer from '../../components/Trailer.astro';
+import Ute from '../../components/Ute.astro';
+
+The build measures every check on the 3D model and the frame and panel models each time the data changes. A fail
+check that misses its limit fails the build. A reported check is shown and never fails it. Limits are never changed
+to pass a check: a part that fails is resized. Each table sorts and filters, so type an ID such as MAS-10 in its
+filter box.
+
+## Trailer
+
+The whole trailer, the chassis, the body and the services, in one list.
+
+<CheckSummary of="trailer" link={false} />
+
+<details>
+<summary>The trailer's checks</summary>
+
+<Trailer kind="checks" />
+
+</details>
+
+## Lamps and reflectors
+
+Each lamp and reflector against ADR 13/00, placed on the model by `cad/lamps.py`.
+
+<CheckSummary of="lamps" link={false} />
+
+<details>
+<summary>The lamps' checks</summary>
+
+<Services kind="lamp-checks" />
+
+</details>
+
+## Truck
+
+The Ranger Super Duty with the bike box, against Ford's ratings, towing the trailer.
+
+<CheckSummary of="truck" link={false} />
+
+<details>
+<summary>The truck's checks</summary>
+
+<Ute kind="checks" />
+
+</details>
+
+## Bike box
+
+Clearances and contacts in the box, measured on its model. The tyre clearances come from Ford's wheelhouse envelope.
+
+<CheckSummary of="box" link={false} />
+
+<details>
+<summary>The bike box's checks</summary>
+
+<Ute kind="garage-checks" />
+
+</details>

@@ -17,5 +17,5 @@ bike_box:
 # stock, installation, compliance and freight lines in data/trailer-parts.yaml (cad/trailer_costs.py).
 trailer:
   parts_list: data/trailer-parts.yaml
-  link: /trailer/#parts-list
+  link: /costs/#trailer
   basis: "Every line of the trailer's parts list with its contingency, 10 % on listed prices and 20 % on rates and estimates. Leonard builds the trailer, so no labour is hired (decision H26)"
