@@ -257,7 +257,7 @@ trailer_checks:
     type: bed_load
     severity: fail
     inputs: []
-    why: "Lippert's manual ccd-0002668 rates the HappiJac at 272 kg static and 204 kg while it moves (research report 21). At night it holds the 64 kg moving bed and two sleepers taken at 100 kg each (data/body/body.yaml). It moves with nobody on it."
+    why: "Lippert's manual ccd-0002668 rates the HappiJac at 272 kg static and 204 kg while it moves (research report 21). At night it holds the 66 kg moving bed and two sleepers taken at 100 kg each (data/body/body.yaml). It moves with nobody on it."
   - id: FIT-05
     title: Tyres and arms swung through their full travel keep 50 mm from every rigid part, fixture and run
     type: tyre

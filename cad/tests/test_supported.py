@@ -15,6 +15,8 @@ else a deep overlap is two parts in one space, and it holds nothing.
    fixing that fixings.yaml lists with the lines it is fixed to: a screwed, bolted, riveted, clamped or hooked fixing
    needs a contact with one of them at least FIX_W wide both ways, and a welded, bonded or let-in one needs that
    contact or an overlap with one of them. A line's own pieces do not hold it up.
+3. The bed platform, report 21's one-way span from wall to wall, stands on a support along each long edge, and no
+   length of it past its supports exceeds what Lippert's kit allows or what the panel takes at a free corner.
 """
 from __future__ import annotations
 
@@ -343,6 +345,55 @@ def test_nothing_floats(name):
 def test_every_line_stands_or_is_fixed(name):
     bad = unsupported(name)
     assert not bad, f"{name}: {len(bad)} lines stand on nothing and no fixing holds them: " + "; ".join(bad)
+
+
+# ------------------------------------------------------------------ the bed platform, carried along its edges
+PLATFORM = "LB-03"      # the bed platform, a one-way span from wall to wall on its two support rails (report 21 section 1.3)
+LIPPERT_PAST = 203.0    # mm: a queen frame on the 42 in kit runs 8 in past the kit's support rails (RV Surplus Parts' listing)
+KNEE_N = 1000.0         # N: an adult kneeling at a free corner of the platform (est.)
+PANEL_D = 3.3e7         # N mm2 per mm of width: the 40 mm honeycomb panel's bending stiffness (report 21 section 1.3)
+
+
+def panel_past() -> float:
+    """The longest free end report 21's panel takes by its own L/200 rule: a knee at a free corner bends a strip twice
+    the free length a wide, so the corner drops P a^2 / (6 D), and a / 200 gives a = 6 D / (200 P) (calc.)."""
+    return 6 * PANEL_D / (200 * KNEE_N)
+
+
+def platform_free(name: str) -> dict:
+    """The platform's length past its supports along each long edge, from the solids its underside stands on: for each
+    side, the length free at the front end, in the longest gap and at the rear end, in mm."""
+    nodes, meets = _pairs(name)
+    ns = [n for n, x in enumerate(nodes) if x.line == PLATFORM]
+    x0, x1 = min(nodes[n].bb[0] for n in ns), max(nodes[n].bb[3] for n in ns)
+    under: dict = {"road": [], "kerb": []}
+    for n in ns:
+        for m, cs in meets[n]:
+            if stands_on(nodes[n], nodes[m], cs):
+                b = nodes[m].bb
+                under["road" if b[1] + b[4] > 0 else "kerb"].append((max(b[0], x0), min(b[3], x1)))
+    out = {}
+    for side, spans in under.items():
+        if not spans:
+            out[side] = {"front": x1 - x0, "gap": 0.0, "rear": x1 - x0}
+            continue
+        spans.sort()
+        reach, gap = spans[0][1], 0.0
+        for a, b in spans[1:]:
+            gap = max(gap, a - reach)
+            reach = max(reach, b)
+        out[side] = {"front": spans[0][0] - x0, "gap": gap, "rear": x1 - reach}
+    return out
+
+
+@pytest.mark.parametrize("name", ("body-inside", "body-inside-night"))
+def test_bed_platform_carried_along_its_edges(name):
+    """The platform stands on a support along each long edge, and no length of it past its supports, at either end or
+    between them, exceeds what Lippert's kit allows (8 in past its support rails) or report 21's panel takes."""
+    limit = min(LIPPERT_PAST, panel_past())
+    free = platform_free(name)
+    bad = [f"{side} edge {where} {v:.0f} mm" for side, f in free.items() for where, v in f.items() if v > limit + EPS]
+    assert not bad, f"{name}: the platform runs past its supports by more than {limit:.0f} mm: " + "; ".join(bad)
 
 
 def test_fixings_name_lines_that_exist():

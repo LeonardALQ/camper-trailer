@@ -87,8 +87,8 @@ criteria:
 loads:
   foot: {kg: 100, patch: [100, 150], note: "A person on one foot in the living area"}
   floor_edge_kg_m2: 160        # floor and its contents beside the raisers, between outriggers
-  bed_kg: 264                  # the lift bed at night: 64 kg moving (report 21 section 1.4) and two sleepers of 100 kg
-  bed_travel_kg: 64            # the moving bed alone, as it travels at the day stop
+  bed_kg: 266                  # the lift bed at night: 66 kg moving and two sleepers of 100 kg
+  bed_travel_kg: 66            # the moving bed alone, as it travels at the day stop: report 21 section 1.4's 64 kg and 2 kg for the 60 in support rails (LB-04S)
   bed_static_rating_kg: 272    # Lippert HappiJac, static (manual ccd-0002668, research report 21)
   bed_moving_rating_kg: 204    # Lippert HappiJac, while it moves (the same manual)
   bed_night_factor: 1.5        # sleepers moving on the bed at night (assumption, a person kneeling or sitting down)

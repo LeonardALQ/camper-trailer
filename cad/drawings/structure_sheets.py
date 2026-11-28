@@ -22,7 +22,7 @@ GROUPS = [
      "Base bolted to the road raiser and the outrigger at X 3,462. Top tied to the wall's insert strip"),
     ("Bench, freezer, hob, sink and pump", ("LA-11B", "LA-06", "LA-07A", "LA-07B", "LA-07D", "WS-01"),
      "Base on floor inserts over the road raiser. Back tied to the road wall's insert strip"),
-    ("Lift bed at night, two people", ("LB-01", "LB-02", "LB-03", "LB-04", "LB-04M", "LB-05", "LB-06"), "bed"),
+    ("Lift bed at night, two people", ("LB-01", "LB-02", "LB-03", "LB-04", "LB-04S", "LB-04M", "LB-05", "LB-06"), "bed"),
     ("Split outdoor unit and its cradle", ("AC-02", "AC-03", "AC-04"), "cradle"),
     ("Partition, board, inverter, indoor unit", ("WR-03", "LA-11E", "EL-04", "EL-05", "EL-06", "AC-01", "WR-09"),
      "Bonded to the tray upstand, both walls and the ceiling, a diaphragm across the body at X 5,195"),
