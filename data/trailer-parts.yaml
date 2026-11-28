@@ -312,9 +312,9 @@ savings:
     costs: "Two 20 min showers at 6 L/min use about 240 L a day in place of about 10 L, so the budget rises to 271 L a day and the 370 L aboard lasts about 1.4 days. The shower requirement (two hot 20 min showers a day) fails"
   - id: SV-05
     name: A fixed bed at the night height in place of the lift bed
-    removes: {lines: [LB-04, LB-04M, LB-05, LB-06], parts: [{line: CON-09, item: "Lippert HappiJac kit"}]}
+    removes: {lines: [LB-04, LB-04S, LB-04M, LB-05, LB-06], parts: [{line: CON-09, item: "Lippert HappiJac kit"}]}
     adds: [{item: "Fixed aluminium frame for the platform", aud: 400, basis: estimate, date: 2026-11-21}]
-    mass_kg: -30
+    mass_kg: -32
     costs: "The desk can no longer sit under the bed, so the 1,590 mm bed zone is bed all day. H1 fails"
   - id: SV-06
     name: A 230 V marine water heater and the heat pump for all heating, in place of the Truma Combi D 6 E
