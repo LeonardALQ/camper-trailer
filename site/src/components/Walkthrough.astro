@@ -1,0 +1,37 @@
+---
+// The walkthrough video of the trailer's inside, rendered from the 3D model (render/, `make video`). It renders
+// nothing until site/public/video/walkthrough.mp4 exists, so a page can place it before the video is made.
+import fs from 'node:fs';
+import path from 'node:path';
+import { withBase } from '../lib/url';
+
+const dir = path.join(process.cwd(), 'public', 'video');
+const has = fs.existsSync(path.join(dir, 'walkthrough.mp4'));
+const metaFile = path.join(dir, 'walkthrough.json');
+const meta = has && fs.existsSync(metaFile) ? JSON.parse(fs.readFileSync(metaFile, 'utf-8')) : null;
+---
+
+{has && (
+  <figure class="walkthrough not-content">
+    <video controls preload="metadata" playsinline poster={withBase('/video/walkthrough.jpg')}>
+      <source src={withBase('/video/walkthrough.mp4')} type="video/mp4" />
+    </video>
+    {meta && <figcaption>Rendered from the 3D model at revision {meta.revision} on {meta.date}.</figcaption>}
+  </figure>
+)}
+
+<style>
+  .walkthrough {
+    margin: 1rem 0;
+  }
+  .walkthrough video {
+    width: 100%;
+    height: auto;
+    border-radius: 0.25rem;
+    background: var(--sl-color-gray-6);
+  }
+  .walkthrough figcaption {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+</style>
