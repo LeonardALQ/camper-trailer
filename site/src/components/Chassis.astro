@@ -43,8 +43,9 @@ const worst = lcs.map((l) => g[l]).reduce((a: any, b: any) => (b.util > a.util ?
           <tr><td>{s.section}</td><td>{s.name}</td><td class="num">{s.qty}</td><td class="num">{[...new Set(s.lengths)].map((v: any) => n(v)).join(', ')}</td>
             <td class="num">{n(s.length_mm / 1000, 2)}</td><td class="num">{n(s.mass_kg, 1)}</td></tr>
         ))}
-        <tr><td>Plate</td><td>{plates.length} plate and gusset marks (CT-102, CT-103)</td><td class="num">{plates.reduce((a: number, f: any) => a + f.qty, 0)}</td>
-          <td></td><td></td><td class="num">{n(plates.reduce((a: number, f: any) => a + f.mass_kg, 0), 1)}</td></tr>
+        <tr><td>Plate</td><td><span data-v={plates.length} data-calc-of="chassis-fittings" data-calc="count" data-calc-where="plate">{plates.length}</span> plate and gusset marks (CT-102, CT-103)</td>
+          <td class="num" data-v={plates.reduce((a: number, f: any) => a + f.qty, 0)} data-calc-of="chassis-fittings" data-calc-k="qty" data-calc-where="plate">{plates.reduce((a: number, f: any) => a + f.qty, 0)}</td>
+          <td></td><td></td><td class="num" data-v={plates.reduce((a: number, f: any) => a + f.mass_kg, 0)} data-calc-of="chassis-fittings" data-calc-k="kg" data-calc-where="plate">{n(plates.reduce((a: number, f: any) => a + f.mass_kg, 0), 1)}</td></tr>
         <tr><td>Zinc</td><td>Hot-dip galvanising, inside and out</td><td></td><td></td><td class="num">{n(r.galvanising.area_m2, 1)} m²</td>
           <td class="num">{n(r.galvanising.mass_kg, 1)}</td></tr>
       </tbody>
@@ -54,11 +55,12 @@ const worst = lcs.map((l) => g[l]).reduce((a: any, b: any) => (b.util > a.util ?
 
 {kind === 'fittings' && (
   <div class="data-table">
-    <table data-sheet-sum="sum">
-      <thead><tr><th>Mark</th><th>Item</th><th class="num">Qty</th><th class="num">kg</th><th>Maturity</th><th>Source</th></tr></thead>
+    <table data-sheet-sum="sum" data-sheet-key="chassis-fittings">
+      <thead><tr><th>Mark</th><th>Item</th><th class="num" data-k="qty">Qty</th><th class="num" data-k="kg">kg</th><th>Maturity</th><th>Source</th></tr></thead>
       <tbody>
         {[...plates, ...bought].map((f: any) => (
-          <tr><td>{f.id}</td><td>{f.name}</td><td class="num">{f.qty}</td><td class="num">{n(f.mass_kg, 1)}</td><td>{f.maturity}</td><td>{f.source}</td></tr>
+          <tr data-sheet-id={f.id} data-sheet-group={plates.includes(f) ? 'plate' : 'bought'}><td>{f.id}</td><td>{f.name}</td>
+            <td class="num" data-v={f.qty}>{f.qty}</td><td class="num" data-v={f.mass_kg}>{n(f.mass_kg, 1)}</td><td>{f.maturity}</td><td>{f.source}</td></tr>
         ))}
       </tbody>
     </table>

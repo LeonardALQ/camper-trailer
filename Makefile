@@ -67,9 +67,9 @@ serve:
 	$(T) 3600 python3 -m http.server $(PORT) --bind 127.0.0.1 --directory site/dist
 
 shots:
-	$(T) 600 docker run --rm --network host --shm-size=1g --user $(UIDGID) -e HOME=/work/.home -e npm_config_cache=/work/.home/.npm \
+	$(T) 900 docker run --rm --network host --shm-size=1g --user $(UIDGID) -e HOME=/work/.home -e npm_config_cache=/work/.home/.npm \
 	  -v $(CURDIR):/work -w /work/shot mcr.microsoft.com/playwright:v1.63.0-noble \
-	  sh -c '(test -d node_modules || npm i --no-audit --no-fund --registry=https://registry.npmjs.org/ playwright@1.63.0) && node shot.mjs $(PORT) && node scroll-check.mjs $(PORT)'
+	  sh -c '(test -d node_modules || npm i --no-audit --no-fund --registry=https://registry.npmjs.org/ playwright@1.63.0) && node shot.mjs $(PORT) && node scroll-check.mjs $(PORT) && node rows-check.mjs $(PORT)'
 
 clean:
 	rm -rf build site/dist site/.astro site/public/models site/public/downloads site/public/drawings \

@@ -52,21 +52,21 @@ const m = r.mounts;
 
 {kind === 'mass' && (
   <div class="data-table">
-    <table>
-      <thead><tr><th>Line</th><th>Item</th><th class="num">kg</th><th>Basis</th><th class="num" data-sheet-sum="off">Growth %</th><th class="num">With growth</th><th>Parts and source</th></tr></thead>
+    <table data-sheet-key="body-mass">
+      <thead><tr><th>Line</th><th>Item</th><th class="num" data-k="kg">kg</th><th>Basis</th><th class="num" data-sheet-sum="off">Growth %</th><th class="num" data-k="growth">With growth</th><th>Parts and source</th></tr></thead>
       <tbody>
         {lines.map((x: any) => (
-          <tr><td>{x.iid}</td><td>{x.item}</td><td class="num">{n(x.mass_kg, 1)}</td><td>{x.maturity}</td><td class="num">{n(x.growth_pct)}</td>
-            <td class="num">{n(x.mass_with_growth_kg, 1)}</td><td>{x.source}</td></tr>
+          <tr data-sheet-id={x.iid} data-sheet-group="body"><td>{x.iid}</td><td>{x.item}</td><td class="num" data-v={x.mass_kg}>{n(x.mass_kg, 1)}</td><td>{x.maturity}</td><td class="num">{n(x.growth_pct)}</td>
+            <td class="num" data-v={x.mass_with_growth_kg}>{n(x.mass_with_growth_kg, 1)}</td><td>{x.source}</td></tr>
         ))}
-        <tr class="row-total"><td></td><td>Body</td><td class="num">{n(bodyKg, 1)}</td><td></td><td></td>
-          <td class="num">{n(bodyGr, 1)}</td><td></td></tr>
+        <tr class="row-total"><td></td><td>Body</td><td class="num" data-v={bodyKg}>{n(bodyKg, 1)}</td><td></td><td></td>
+          <td class="num" data-v={bodyGr}>{n(bodyGr, 1)}</td><td></td></tr>
         {roof.map((x: any) => (
-          <tr><td>{x.iid}</td><td>{x.item}</td><td class="num">{n(x.mass_kg, 1)}</td><td>{x.maturity}</td><td class="num">{n(x.growth_pct)}</td>
-            <td class="num">{n(x.mass_with_growth_kg, 1)}</td><td>{x.source}</td></tr>
+          <tr data-sheet-id={x.iid} data-sheet-group="roof"><td>{x.iid}</td><td>{x.item}</td><td class="num" data-v={x.mass_kg}>{n(x.mass_kg, 1)}</td><td>{x.maturity}</td><td class="num">{n(x.growth_pct)}</td>
+            <td class="num" data-v={x.mass_with_growth_kg}>{n(x.mass_with_growth_kg, 1)}</td><td>{x.source}</td></tr>
         ))}
-        <tr class="row-total"><td></td><td>Roof: solar panels and their adhesive</td><td class="num">{n(roofKg, 1)}</td><td></td><td></td>
-          <td class="num">{n(roofGr, 1)}</td><td></td></tr>
+        <tr class="row-total"><td></td><td>Roof: solar panels and their adhesive</td><td class="num" data-v={roofKg}>{n(roofKg, 1)}</td><td></td><td></td>
+          <td class="num" data-v={roofGr}>{n(roofGr, 1)}</td><td></td></tr>
       </tbody>
     </table>
   </div>

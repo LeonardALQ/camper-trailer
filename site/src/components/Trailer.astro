@@ -151,8 +151,11 @@ const gGrowth = lr(groupRows.map(([, g]) => g.growth_kg));
     <table data-sheet-sum="sum">
       <thead><tr><th>Group</th><th class="num">Tare kg</th><th class="num">With growth kg</th></tr></thead>
       <tbody>
-        {groupRows.map(([g], i) => (<tr><td>{g}</td><td class="num">{n(gMass[i])}</td><td class="num">{n(gGrowth[i])}</td></tr>))}
-        <tr class="row-total"><td>Tare</td><td class="num">{n(gMass.reduce((a, b) => a + b, 0))}</td><td class="num">{n(gGrowth.reduce((a, b) => a + b, 0))}</td></tr>
+        {groupRows.map(([g], i) => (<tr data-sheet-id={g}><td>{g}</td>
+          <td class="num" data-v={gMass[i]} data-calc-of="trailer-schedule" data-calc-k="kg" data-calc-where={g}>{n(gMass[i])}</td>
+          <td class="num" data-v={gGrowth[i]} data-calc-of="trailer-schedule" data-calc-k="growth" data-calc-where={g}>{n(gGrowth[i])}</td></tr>))}
+        <tr class="row-total"><td>Tare</td><td class="num" data-v={gMass.reduce((a, b) => a + b, 0)}>{n(gMass.reduce((a, b) => a + b, 0))}</td>
+          <td class="num" data-v={gGrowth.reduce((a, b) => a + b, 0)}>{n(gGrowth.reduce((a, b) => a + b, 0))}</td></tr>
       </tbody>
     </table>
   </div>
@@ -174,11 +177,12 @@ const gGrowth = lr(groupRows.map(([, g]) => g.growth_kg));
 
 {kind === 'schedule' && (
   <div class="data-table">
-    <table data-sheet-nosum-why="the loads, aboard in some cases only, so the sum is the tare (TC1)">
+    <table data-sheet-nosum-why="the loads, aboard in some cases only, so the sum is the tare (TC1)" data-sheet-key="trailer-schedule">
       <thead><tr><th>Line</th><th>Item</th><th>Group</th><th class="num" data-sheet-mass>kg</th><th>Maturity</th><th class="num" data-sheet-sum="off">Growth</th><th class="num" data-sheet-sum="cog">CoG X</th><th class="num" data-sheet-sum="cog">CoG Y</th><th class="num" data-sheet-sum="cog">CoG Z</th><th>Aboard in</th><th>Source</th></tr></thead>
       <tbody>
         {r.schedule.map((s: any) => (
-          <tr data-sheet-nosum={s.cases.length === r.cases.length ? undefined : ''}>
+          <tr data-sheet-nosum={s.cases.length === r.cases.length ? undefined : ''} data-sheet-id={s.iid} data-sheet-group={s.group}
+            data-sheet-nototal={s.load === 'tare' ? undefined : ''} data-v-kg={s.mass_kg} data-v-growth={s.mass_with_growth_kg}>
             <td>{s.iid}</td><td>{s.item}{s.note && s.note.includes('PLACEHOLDER') ? ' (placeholder)' : ''}</td><td>{s.group}</td>
             <td class="num">{n(s.mass_kg, 1)}</td><td>{s.maturity}</td><td class="num">{s.growth_pct} %</td>
             <td class="num">{n(s.cog?.[0])}</td><td class="num">{n(s.cog?.[1])}</td><td class="num">{n(s.cog?.[2])}</td>

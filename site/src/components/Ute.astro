@@ -21,6 +21,8 @@ const allChecks = [...r.checks, ...g.checks];
 const fails = allChecks.filter((x: any) => x.severity === 'fail' && !x.ok);
 const d = g.dims;
 const boxLines = r.lines.filter((x: any) => x.group !== 'ute' && x.group !== 'bikes' && x.id !== 'U-TOOLS');
+// the box's empty mass and its groups count the lines aboard in every case with the box (cad/ute_garage.py)
+const boxCases = Math.max(...boxLines.map((x: any) => x.cases.length));
 const groups = ['body', 'subframe', 'doors', 'restraint', 'security', 'tools'];
 const groupName: any = { body: 'Body', subframe: 'Subframe and mounts', doors: 'Doors', restraint: 'Restraint, loading and safety', security: 'Security', tools: 'Tool chests' };
 const sub = (x: any) => {
@@ -106,17 +108,18 @@ const drawings = ['CT-701', 'CT-702', 'CT-703', 'CT-704'];
 
 {kind === 'mass' && (
   <div class="data-table">
-    <table data-sheet-sum="sum" data-sheet-nosum-why="aboard in some cases only">
-      <thead><tr><th>Line</th><th>Item</th><th class="num">kg</th><th>Basis</th><th class="num">With growth</th><th>Source</th></tr></thead>
+    <table data-sheet-sum="sum" data-sheet-nosum-why="aboard in some cases only" data-sheet-key="ute-mass">
+      <thead><tr><th>Line</th><th>Item</th><th class="num" data-k="kg">kg</th><th>Basis</th><th class="num" data-k="growth">With growth</th><th>Source</th></tr></thead>
       <tbody>
         {groups.map((gr) => [
-          <tr><td colspan="6">{groupName[gr]}, {n(g.by_group[gr] ?? 0, 1)} kg</td></tr>,
+          <tr><td colspan="6">{groupName[gr]}, <span data-v={g.by_group[gr] ?? 0} data-calc-k="kg">{n(g.by_group[gr] ?? 0, 1)}</span> kg</td></tr>,
           ...boxLines.filter((x: any) => x.group === gr).map((x: any) => (
-            <tr><td>{x.id}</td><td>{x.item}</td><td class="num">{n(x.kg, 1)}</td><td>{x.maturity}</td><td class="num">{n(x.kg_growth, 1)}</td><td>{x.source}</td></tr>
+            <tr data-sheet-id={x.id} data-sheet-group="box" data-sheet-nototal={x.cases.length === boxCases ? undefined : ''}><td>{x.id}</td><td>{x.item}</td>
+              <td class="num" data-v={x.kg}>{n(x.kg, 1)}</td><td>{x.maturity}</td><td class="num" data-v={x.kg_growth}>{n(x.kg_growth, 1)}</td><td>{x.source}</td></tr>
           )),
         ])}
-        <tr class="row-total"><td></td><td>Box, empty</td><td class="num">{n(g.box_kg, 1)}</td><td></td>
-          <td class="num">{n(g.box_kg_growth, 1)}</td><td>Report 17: 440 kg</td></tr>
+        <tr class="row-total"><td></td><td>Box, empty</td><td class="num" data-v={g.box_kg}>{n(g.box_kg, 1)}</td><td></td>
+          <td class="num" data-v={g.box_kg_growth}>{n(g.box_kg_growth, 1)}</td><td>Report 17: 440 kg</td></tr>
         {r.lines.filter((x: any) => x.group === 'ute' || x.group === 'bikes' || x.id === 'U-TOOLS').map((x: any) => (
           <tr data-sheet-nosum={x.cases.length === r.cases.length ? undefined : ''}><td>{x.id}</td><td>{x.item}</td><td class="num">{n(x.kg, 1)}</td><td>{x.maturity}</td><td class="num">{n(x.kg_growth, 1)}</td>
             <td>{x.cases.join(', ')}. {x.source}</td></tr>

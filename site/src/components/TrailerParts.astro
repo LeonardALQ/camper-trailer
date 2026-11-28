@@ -48,17 +48,17 @@ const biggest = [...r.lines].sort((a: any, b: any) => b.price.aud - a.price.aud)
 
 {kind === 'lines' && (
   <div class="data-table">
-    <table data-sheet-sum="sum">
+    <table data-sheet-sum="sum" data-sheet-key="trailer-parts">
       <thead>
-        <tr><th>ID</th><th>Item</th><th>Group</th><th class="num" data-sheet-sum="off">Qty</th><th>Unit</th><th class="num">kg</th>
-          <th class="num">AUD</th><th class="num">Contingency AUD</th><th>Basis</th><th>Checked</th><th>Parts and notes</th><th>Source</th></tr>
+        <tr><th>ID</th><th>Item</th><th>Group</th><th class="num" data-sheet-sum="off">Qty</th><th>Unit</th><th class="num" data-k="kg">kg</th>
+          <th class="num" data-k="aud">AUD</th><th class="num" data-k="cont">Contingency AUD</th><th>Basis</th><th>Checked</th><th>Parts and notes</th><th>Source</th></tr>
       </thead>
       <tbody>
         {r.lines.map((x: any) => (
-          <tr>
+          <tr data-sheet-id={x.id} data-sheet-group={x.group}>
             <td>{x.id}</td><td>{x.name}</td><td>{label(x.group)}</td>
-            <td class="num">{n(x.qty, Number.isInteger(x.qty) ? 0 : 1)}</td><td>{x.unit}</td><td class="num">{n(x.mass_kg, 2)}</td>
-            <td class="num">{n(x.price.aud, 2)}</td><td class="num">{n(x.contingency_aud, 2)}</td><td>{basis(x)}</td>
+            <td class="num">{n(x.qty, Number.isInteger(x.qty) ? 0 : 1)}</td><td>{x.unit}</td><td class="num" data-v={x.mass_kg ?? undefined}>{n(x.mass_kg, 2)}</td>
+            <td class="num" data-v={x.price.aud}>{n(x.price.aud, 2)}</td><td class="num" data-v={x.contingency_aud}>{n(x.contingency_aud, 2)}</td><td>{basis(x)}</td>
             <td>{x.price.date}</td><td>{detail(x)}</td>
             <td>{urls(x).map((u, i) => (<>{i > 0 && ', '}<a href={u}>{host(u)}</a></>))}</td>
           </tr>
@@ -74,9 +74,11 @@ const biggest = [...r.lines].sort((a: any, b: any) => b.price.aud - a.price.aud)
       <thead><tr><th>Group</th><th class="num">Lines</th><th class="num">AUD</th><th class="num">Contingency AUD</th><th class="num">With contingency AUD</th></tr></thead>
       <tbody>
         {groups.map((g) => (
-          <tr><td>{label(g)}</td><td class="num">{r.lines.filter((x: any) => x.group === g).length}</td>
-            <td class="num">{n(T.by_group[g], 2)}</td><td class="num">{n(T.contingency_by_group[g], 2)}</td>
-            <td class="num">{n(T.by_group[g] + T.contingency_by_group[g], 2)}</td></tr>
+          <tr data-sheet-id={g}><td>{label(g)}</td>
+            <td class="num" data-v={r.lines.filter((x: any) => x.group === g).length} data-calc-of="trailer-parts" data-calc="count" data-calc-where={g}>{r.lines.filter((x: any) => x.group === g).length}</td>
+            <td class="num" data-v={T.by_group[g]} data-calc-of="trailer-parts" data-calc-k="aud" data-calc-where={g}>{n(T.by_group[g], 2)}</td>
+            <td class="num" data-v={T.contingency_by_group[g]} data-calc-of="trailer-parts" data-calc-k="cont" data-calc-where={g}>{n(T.contingency_by_group[g], 2)}</td>
+            <td class="num" data-v={T.by_group[g] + T.contingency_by_group[g]} data-calc-of="trailer-parts" data-calc-k="aud cont" data-calc-where={g}>{n(T.by_group[g] + T.contingency_by_group[g], 2)}</td></tr>
         ))}
       </tbody>
     </table>
@@ -88,9 +90,12 @@ const biggest = [...r.lines].sort((a: any, b: any) => b.price.aud - a.price.aud)
     <table data-sheet-sum="off">
       <thead><tr><th>Total</th><th>What it is</th><th class="num">AUD</th></tr></thead>
       <tbody>
-        <tr><td>Subtotal</td><td>Every line below, {T.lines} lines</td><td class="num">{n(T.subtotal_aud, 0)}</td></tr>
-        <tr><td>Contingency</td><td>{pct.listing} % of listed and quoted prices and {pct.estimate} % of rates and estimates, {n(100 * T.contingency_aud / T.subtotal_aud, 1)} % overall</td><td class="num">{n(T.contingency_aud, 0)}</td></tr>
-        <tr class="row-total"><td>Total</td><td>Leonard builds it, so no labour is hired (decision H26)</td><td class="num">{n(T.total_aud, 0)}</td></tr>
+        <tr data-sheet-fixed><td>Subtotal</td><td>Every line below, <span data-v={T.lines} data-calc-of="trailer-parts" data-calc="count">{T.lines}</span> lines</td>
+          <td class="num" data-v={T.subtotal_aud} data-calc-of="trailer-parts" data-calc-k="aud">{n(T.subtotal_aud, 0)}</td></tr>
+        <tr data-sheet-fixed><td>Contingency</td><td>{pct.listing} % of listed and quoted prices and {pct.estimate} % of rates and estimates, <span data-v={100 * T.contingency_aud / T.subtotal_aud} data-calc-of="trailer-parts" data-calc="ratio" data-calc-k="cont" data-calc-per="aud" data-a={T.contingency_aud} data-b={T.subtotal_aud}>{n(100 * T.contingency_aud / T.subtotal_aud, 1)}</span> % overall</td>
+          <td class="num" data-v={T.contingency_aud} data-calc-of="trailer-parts" data-calc-k="cont">{n(T.contingency_aud, 0)}</td></tr>
+        <tr class="row-total"><td>Total</td><td>Leonard builds it, so no labour is hired (decision H26)</td>
+          <td class="num" data-v={T.total_aud} data-calc-of="trailer-parts" data-calc-k="aud cont">{n(T.total_aud, 0)}</td></tr>
       </tbody>
     </table>
   </div>

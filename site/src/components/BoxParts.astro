@@ -28,16 +28,16 @@ const label = (g: string) => LABEL[g] ?? g.replace(/_/g, ' ');
 
 {kind === 'lines' && (
   <div class="data-table">
-    <table data-sheet-sum="sum">
+    <table data-sheet-sum="sum" data-sheet-key="box-parts">
       <thead>
-        <tr><th>ID</th><th>Item</th><th>Group</th><th class="num">kg</th><th class="num">AUD</th><th>Basis</th><th class="num" data-sheet-sum="off">Qty</th>
+        <tr><th>ID</th><th>Item</th><th>Group</th><th class="num" data-k="kg">kg</th><th class="num" data-k="aud">AUD</th><th>Basis</th><th class="num" data-sheet-sum="off">Qty</th>
           <th>Unit</th><th>Part number</th><th>Spec and notes</th><th>Source</th></tr>
       </thead>
       <tbody>
         {r.lines.map((x: any) => (
-          <tr>
-            <td>{x.id}</td><td>{x.name}</td><td>{label(x.group)}</td><td class="num">{n(x.mass.kg, 2)}</td>
-            <td class="num">{n(x.price.aud, 2)}</td><td>{x.price.basis}</td>
+          <tr data-sheet-id={x.id} data-sheet-group={x.group}>
+            <td>{x.id}</td><td>{x.name}</td><td>{label(x.group)}</td><td class="num" data-v={x.mass.kg}>{n(x.mass.kg, 2)}</td>
+            <td class="num" data-v={x.price.aud}>{n(x.price.aud, 2)}</td><td>{x.price.basis}</td>
             <td class="num">{n(x.qty, Number.isInteger(x.qty) ? 0 : 2)}</td><td>{x.unit}</td><td>{x.part_number ?? ''}</td>
             <td>{[x.spec, x.note].filter(Boolean).join('. ')}</td>
             <td>{x.price.url ? <a href={x.price.url}>{host(x.price.url)}</a> : ''}</td>
@@ -54,7 +54,9 @@ const label = (g: string) => LABEL[g] ?? g.replace(/_/g, ' ');
       <thead><tr><th>Group</th><th>What it covers</th><th class="num">AUD</th><th class="num">kg</th></tr></thead>
       <tbody>
         {Object.entries(t.by_group).map(([g, v]: any) => (
-          <tr><td>{label(g)}</td><td>{r.groups[g]}</td><td class="num">{n(v, 2)}</td><td class="num">{n(t.kg_by_group[g], 1)}</td></tr>
+          <tr data-sheet-id={g}><td>{label(g)}</td><td>{r.groups[g]}</td>
+            <td class="num" data-v={v} data-calc-of="box-parts" data-calc-k="aud" data-calc-where={g}>{n(v, 2)}</td>
+            <td class="num" data-v={t.kg_by_group[g]} data-calc-of="box-parts" data-calc-k="kg" data-calc-where={g}>{n(t.kg_by_group[g], 1)}</td></tr>
         ))}
       </tbody>
     </table>
@@ -66,9 +68,12 @@ const label = (g: string) => LABEL[g] ?? g.replace(/_/g, ' ');
     <table data-sheet-sum="off">
       <thead><tr><th>Total</th><th>What it is</th><th class="num">AUD</th></tr></thead>
       <tbody>
-        <tr><td>Subtotal</td><td>Every line above, {n(t.mass_kg_lines, 1)} kg</td><td class="num">{n(t.subtotal_aud, 0)}</td></tr>
-        <tr><td>Contingency</td><td>{t.contingency_pct} % of the subtotal (est.)</td><td class="num">{n(t.contingency_aud, 0)}</td></tr>
-        <tr class="row-total"><td>Total</td><td>Leonard builds and fits it, so no labour is paid (decision H25)</td><td class="num">{n(t.total_aud, 0)}</td></tr>
+        <tr data-sheet-fixed><td>Subtotal</td><td>Every line above, <span data-v={t.mass_kg_lines} data-calc-of="box-parts" data-calc-k="kg">{n(t.mass_kg_lines, 1)}</span> kg</td>
+          <td class="num" data-v={t.subtotal_aud} data-calc-of="box-parts" data-calc-k="aud">{n(t.subtotal_aud, 0)}</td></tr>
+        <tr data-sheet-fixed><td>Contingency</td><td>{t.contingency_pct} % of the subtotal (est.)</td>
+          <td class="num" data-v={t.contingency_aud} data-calc-of="box-parts" data-calc-k="aud" data-calc-x={t.contingency_pct / 100}>{n(t.contingency_aud, 0)}</td></tr>
+        <tr class="row-total"><td>Total</td><td>Leonard builds and fits it, so no labour is paid (decision H25)</td>
+          <td class="num" data-v={t.total_aud} data-calc-of="box-parts" data-calc-k="aud" data-calc-x={1 + t.contingency_pct / 100}>{n(t.total_aud, 0)}</td></tr>
       </tbody>
     </table>
   </div>

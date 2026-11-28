@@ -173,6 +173,67 @@
   display: none;
 }
 
+/* Hiding rows: the cross at the start of each row that can be hidden, faint until the row is pointed at or focused,
+   and the line above a table with hidden rows. */
+.sheet-hide {
+  display: inline-block;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0 0.3rem 0 -0.25rem;
+  padding: 0;
+  vertical-align: middle;
+  border: 1px solid transparent;
+  border-radius: 0.2rem;
+  background: transparent;
+  color: var(--sl-color-gray-3);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.35;
+}
+.sheet-hide::before {
+  content: '\00d7';
+  font-size: 1rem;
+}
+.sheet-table tbody tr:hover .sheet-hide,
+.sheet-table tbody tr:focus-within .sheet-hide,
+.sheet-table tbody tr.is-selected .sheet-hide {
+  opacity: 1;
+}
+.sheet-hide:hover,
+.sheet-hide:focus-visible {
+  color: var(--sl-color-white);
+  border-color: var(--sl-color-gray-4);
+  background: var(--sl-color-bg);
+}
+.sheet-hide:focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 0;
+}
+/* On a touch screen the cross is always clear, and the area that takes the tap is about 30 px square, past the cross
+   itself, so the row keeps its height. */
+@media (hover: none), (pointer: coarse) {
+  .sheet-hide {
+    position: relative;
+    opacity: 0.8;
+  }
+  .sheet-hide::after {
+    content: '';
+    position: absolute;
+    inset: -0.35rem;
+  }
+}
+.sl-markdown-content .sheet .sheet-hidden {
+  margin: 0 0 0.3rem 0;
+  color: var(--sl-color-text-accent);
+}
+.sheet-hidden[hidden] {
+  display: none;
+}
+.sheet-hidden select {
+  max-width: 10rem;
+}
+
 /* Long text: room to read, and two lines in a table that scrolls unless Wrap is on. */
 .sheet-text {
   min-width: 12rem;
@@ -189,11 +250,16 @@
   background: var(--sl-color-accent-low);
 }
 
-/* Print and PDF: every row, no frame, no tools. */
+/* Print and PDF: every row, no frame, no tools, and the build's figures where hidden rows changed them. */
 @media print {
   .sheet-tools,
-  .sheet-foot {
+  .sheet-foot,
+  .sheet-hide,
+  [data-was] > .sheet-now {
     display: none;
+  }
+  [data-was]::before {
+    content: attr(data-was);
   }
   .sheet-frame {
     max-height: none !important;

@@ -22,6 +22,8 @@ const ELEC = ['dc48', 'pv', 'dc24', 'dc12', 'data', 'ac230', 'lamps'];
 const elec = rt.runs.filter((r: any) => ELEC.includes(r.system));
 const wet = rt.runs.filter((r: any) => !ELEC.includes(r.system));
 const side = model === 'trailer-plumbing' ? wet : elec;
+// the schedule on the same page that lists those runs, so the totals by line leave out its hidden rows (sheet.ts)
+const runsKey = model === 'trailer-plumbing' ? 'pipe-schedule' : 'cable-schedule';
 // the routed runs on this page by the parts-list line that prices them
 const lineTotals = Object.values(side.reduce((m: Record<string, any>, r: any) => {
   const k = r.priced_in ?? '-';
@@ -54,9 +56,9 @@ const cases = d.energy.cases;
       <thead><tr><th>Load group, kWh a day</th>{cases.map((c: any) => <th class="num" title={c.name}>{c.label}</th>)}</tr></thead>
       <tbody>
         {d.energy.groups.map((g: any) => (
-          <tr><td>{g.group}</td>{cases.map((c: any) => <td class="num">{n(g.kwh[c.id], 2)}</td>)}</tr>
+          <tr data-sheet-id={g.group}><td>{g.group}</td>{cases.map((c: any) => <td class="num" data-v={g.kwh[c.id]}>{n(g.kwh[c.id], 2)}</td>)}</tr>
         ))}
-        <tr class="row-total"><td>At the battery, a day</td>{cases.map((c: any) => <td class="num">{n(c.total, 2)}</td>)}</tr>
+        <tr class="row-total"><td>At the battery, a day</td>{cases.map((c: any) => <td class="num" data-v={c.total}>{n(c.total, 2)}</td>)}</tr>
       </tbody>
     </table>
   </div>
@@ -136,8 +138,8 @@ const cases = d.energy.cases;
     <table data-sheet-sum="sum">
       <thead><tr><th>Use, two people a day</th><th class="num">Fresh L</th><th class="num">To grey L</th><th>Basis</th></tr></thead>
       <tbody>
-        {d.water.daily.map((r: any) => (<tr><td>{r.use}</td><td class="num">{r.fresh_l}</td><td class="num">{r.grey_l}</td><td>{r.basis}</td></tr>))}
-        <tr class="row-total"><td>A day without laundry</td><td class="num">{d.water.fresh_l}</td><td class="num">{d.water.grey_l}</td><td></td></tr>
+        {d.water.daily.map((r: any) => (<tr data-sheet-id={r.use}><td>{r.use}</td><td class="num" data-v={r.fresh_l}>{r.fresh_l}</td><td class="num" data-v={r.grey_l}>{r.grey_l}</td><td>{r.basis}</td></tr>))}
+        <tr class="row-total"><td>A day without laundry</td><td class="num" data-v={d.water.fresh_l}>{d.water.fresh_l}</td><td class="num" data-v={d.water.grey_l}>{d.water.grey_l}</td><td></td></tr>
         <tr><td>{d.water.wash.use}</td><td class="num">{d.water.wash.fresh_l}</td><td class="num">{d.water.wash.grey_l}</td><td>{d.water.wash.basis}</td></tr>
       </tbody>
     </table>
@@ -230,25 +232,25 @@ const cases = d.energy.cases;
 
 {kind === 'cable-schedule' && (
   <div class="data-table svc-cols">
-    <table data-sheet-sum="sum">
-      <thead><tr><th>Run</th><th>Feeds</th><th>Size</th><th>Length, m</th><th data-sheet-sum="off">Drop, %</th>
+    <table data-sheet-sum="sum" data-sheet-key="cable-schedule">
+      <thead><tr><th>Run</th><th>Feeds</th><th>Size</th><th data-k="len">Length, m</th><th data-sheet-sum="off">Drop, %</th>
         <th>Cable</th><th>System</th><th data-sheet-sum="off">Current, A</th><th>Protection</th><th>Why this size</th>
-        <th>Mass, kg</th><th>AUD</th><th>Priced in</th></tr></thead>
+        <th data-k="kg">Mass, kg</th><th data-k="aud">AUD</th><th>Priced in</th></tr></thead>
       <tbody>{elec.map((r: any) => (
-        <tr><td>{r.id}</td><td>{r.feeds}</td><td>{size(r)}</td><td>{n(r.length_m, 2)}</td><td>{r.vd_pct == null ? '' : n(r.vd_pct, 2)}</td>
+        <tr data-sheet-id={r.id} data-sheet-group={r.priced_in ?? '-'}><td>{r.id}</td><td>{r.feeds}</td><td>{size(r)}</td><td data-v={r.length_m}>{n(r.length_m, 2)}</td><td>{r.vd_pct == null ? '' : n(r.vd_pct, 2)}</td>
           <td>{r.cable}</td><td>{r.system_label}</td><td>{r.amps == null ? '' : n(r.amps, r.amps % 1 ? 1 : 0)}</td><td>{r.protection}</td>
-          <td>{r.size_why}</td><td>{n(r.mass_kg, 2)}</td><td>{n(r.aud, 2)}</td><td>{r.priced_in}</td></tr>))}</tbody>
+          <td>{r.size_why}</td><td data-v={r.mass_kg}>{n(r.mass_kg, 2)}</td><td data-v={r.aud}>{n(r.aud, 2)}</td><td>{r.priced_in}</td></tr>))}</tbody>
     </table>
   </div>
 )}
 
 {kind === 'pipe-schedule' && (
   <div class="data-table svc-cols">
-    <table data-sheet-sum="sum">
-      <thead><tr><th>Run</th><th>Feeds</th><th>Pipe or hose</th><th>Length, m</th><th>Fittings</th><th>System</th><th>Mass, kg</th><th>AUD</th><th>Priced in</th></tr></thead>
+    <table data-sheet-sum="sum" data-sheet-key="pipe-schedule">
+      <thead><tr><th>Run</th><th>Feeds</th><th>Pipe or hose</th><th data-k="len">Length, m</th><th>Fittings</th><th>System</th><th data-k="kg">Mass, kg</th><th data-k="aud">AUD</th><th>Priced in</th></tr></thead>
       <tbody>{wet.map((r: any) => (
-        <tr><td>{r.id}</td><td>{r.feeds}</td><td>{r.cable}</td><td>{n(r.length_m, 2)}</td><td>{r.fittings}</td>
-          <td>{r.system_label}</td><td>{n(r.mass_kg, 2)}</td><td>{n(r.aud, 2)}</td><td>{r.priced_in}</td></tr>))}</tbody>
+        <tr data-sheet-id={r.id} data-sheet-group={r.priced_in ?? '-'}><td>{r.id}</td><td>{r.feeds}</td><td>{r.cable}</td><td data-v={r.length_m}>{n(r.length_m, 2)}</td><td>{r.fittings}</td>
+          <td>{r.system_label}</td><td data-v={r.mass_kg}>{n(r.mass_kg, 2)}</td><td data-v={r.aud}>{n(r.aud, 2)}</td><td>{r.priced_in}</td></tr>))}</tbody>
     </table>
   </div>
 )}
@@ -258,7 +260,11 @@ const cases = d.energy.cases;
     <div class="data-table">
       <table data-sheet-sum="sum">
         <thead><tr><th>Priced in</th><th>Runs</th><th>Routed length, m</th><th>Routed mass, kg</th><th>Routed price, AUD</th></tr></thead>
-        <tbody>{lineTotals.map((x: any) => (<tr><td>{x.line}</td><td>{x.runs}</td><td>{n(x.length_m, 1)}</td><td>{n(x.mass_kg, 2)}</td><td>{n(x.aud, 2)}</td></tr>))}</tbody>
+        <tbody>{lineTotals.map((x: any) => (<tr data-sheet-id={x.line}><td>{x.line}</td>
+          <td data-v={x.runs} data-calc-of={runsKey} data-calc="count" data-calc-where={x.line}>{x.runs}</td>
+          <td data-v={x.length_m} data-calc-of={runsKey} data-calc-k="len" data-calc-where={x.line}>{n(x.length_m, 1)}</td>
+          <td data-v={x.mass_kg} data-calc-of={runsKey} data-calc-k="kg" data-calc-where={x.line}>{n(x.mass_kg, 2)}</td>
+          <td data-v={x.aud} data-calc-of={runsKey} data-calc-k="aud" data-calc-where={x.line}>{n(x.aud, 2)}</td></tr>))}</tbody>
       </table>
     </div>
     <div class="data-table">

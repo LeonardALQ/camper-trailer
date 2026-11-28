@@ -13,6 +13,30 @@
 // and with `ct:sheet-refresh` on a table when a script changes its cells. A script that hides rows of its own (the
 // Measurements page's part filter) sets `data-sheet-hide` on them and sends `ct:sheet-filter` on the table: those rows
 // then count as filtered out, as the filter box does.
+//
+// The reader can hide rows: the button at the start of a row, Delete on a focused row, or Hide for the selected rows.
+// Hidden rows count as filtered out, stay hidden on the next visit (localStorage, by page, table and row id) and come
+// back with Show all or one at a time. The figures worked out from the rows follow, from the raw values the components
+// put in data attributes, never from the formatted text:
+//   data-v="1234.5"           a cell's or a figure's raw value. The footer, sorting and the totals use it. In markdown
+//                             a cell's data-v, and a header's data-k, can sit on the one span inside it.
+//   tr.row-total              its cells with data-v are the sums of the data rows above it, back to the previous total
+//                             row, and lose what the hidden rows among them hold. A data-calc-k="kg" element in a group
+//                             row is the sum of the kg column (th data-k="kg") over the rows under it.
+//   data-sheet-nototal        a data row no total counts.
+//   data-calc-of="key"        a figure anywhere on the page worked out from the rows of table data-sheet-key="key":
+//                             the sum of its columns or row values (data-v-<k>) named in data-calc-k, only of the rows
+//                             with data-sheet-group equal to data-calc-where if set, times data-calc-x. With
+//                             data-calc="count" it counts the rows, with data-calc="ratio" it is 100 times the sum of
+//                             data-calc-k over the sum of data-calc-per, from the build's two sums data-a and data-b.
+//   data-sheet-id, data-sheet-key   the row's and the table's ids in localStorage. By default the row's first cell and
+//                             the heading above the table.
+//   data-sheet-fixed          a row that cannot be hidden. So are total rows, group rows, every row of a table whose
+//                             first heading is Total, and rows starting with Total or Subtotal in tables without data-v,
+//                             which leave the table while rows are hidden since their figures cannot follow.
+//   data-sheet-foot="off"     no footer, for a table with its own total row.
+// A changed figure keeps the build's text in data-was, which print shows. In print and without JavaScript the tables
+// show every row and the build's figures.
 
 const ROWS_VISIBLE = 12;
 const FRAME_MAX_VH = 0.75;
@@ -75,6 +99,60 @@ function slug(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'table';
 }
 
+// A number with a column's or a figure's decimals, prefix and unit.
+function formatValue(v: number, f: { dec: number; pre: string; suf: string }): string {
+  const s = (Math.abs(v) < 0.5 * 10 ** -f.dec ? 0 : v).toLocaleString('en-AU', { minimumFractionDigits: f.dec, maximumFractionDigits: f.dec });
+  const pre = f.pre ? (/^[A-Za-z]/.test(f.pre) ? `${f.pre} ` : f.pre) : '';
+  return `${pre}${s}${f.suf ? ` ${f.suf}` : ''}`;
+}
+
+// A raw value from a data attribute, or null when there is none.
+function rawNumber(s: string | null | undefined): number | null {
+  return s == null || s === '' || !Number.isFinite(Number(s)) ? null : Number(s);
+}
+
+// The figures the hidden rows change, by element, and an element's value now: what recalc worked out, or its data-v.
+const current = new WeakMap<Element, number>();
+function valueOf(el: Element | null | undefined): number | null {
+  if (!el) return null;
+  return current.get(el) ?? rawNumber((el as HTMLElement).dataset?.v);
+}
+
+// The element holding a cell's raw value: the cell, or the one figure in it with data-v, as a markdown table's cell
+// can hold a span.
+function rawCell(cell: HTMLTableCellElement | null | undefined): HTMLElement | null {
+  if (!cell) return null;
+  if (cell.dataset.v !== undefined) return cell;
+  const inner = cell.querySelector<HTMLElement>(':scope > [data-v]');
+  return inner && cell.children.length === 1 ? inner : null;
+}
+
+// The hidden rows of this page, by table key, in localStorage. Without storage they last for the visit.
+const STORE = `ct-hidden:${location.pathname}`;
+function stored(): Record<string, string[]> {
+  try {
+    const all = JSON.parse(localStorage.getItem(STORE) ?? '{}');
+    return all && typeof all === 'object' ? all : {};
+  } catch {
+    return {};
+  }
+}
+function store(key: string, ids: string[]) {
+  try {
+    const all = stored();
+    if (ids.length) all[key] = ids;
+    else delete all[key];
+    if (Object.keys(all).length) localStorage.setItem(STORE, JSON.stringify(all));
+    else localStorage.removeItem(STORE);
+  } catch {
+    // storage is off or full
+  }
+}
+
+const TOTAL_ROW = /^(sub)?totals?\b/i;
+const TOTALS_TABLE = /^totals?$/i;
+const MASSY = /\bkg\b|\bmass\b/i;
+
 const INTERACTIVE = 'a, button, input, select, textarea, summary, label, [contenteditable="true"]';
 const known = new Set<string>();   // part ids the page's 3D viewers know
 const sheets: Sheet[] = [];
@@ -116,9 +194,17 @@ class Sheet {
   sortDir = 0;   // 1 ascending, -1 descending, 0 the page's order
   anchor: HTMLTableRowElement | null = null;
   width = 0;
+  key = '';
+  heading: HTMLElement | null = null;   // the heading above the table
+  readonly hid = new Set<HTMLTableRowElement>();      // the rows the reader hid
+  readonly fixed = new Set<HTMLTableRowElement>();    // data rows that cannot be hidden
+  readonly stale = new Set<HTMLTableRowElement>();    // total rows without data-v, out while rows are hidden
+  readonly ids = new Map<HTMLTableRowElement, string>();
+  readonly members = new Map<HTMLTableRowElement, HTMLTableRowElement[]>();   // a group or total row's data rows
+  readonly sources = new Set<Sheet>();   // the tables this table's figures are worked out from
   ui!: {
     filter: HTMLInputElement; count: HTMLSpanElement; stat: HTMLSelectElement; show3d: HTMLButtonElement;
-    msg: HTMLSpanElement;
+    msg: HTMLSpanElement; hide: HTMLButtonElement; note: HTMLDivElement; noteText: HTMLSpanElement; one: HTMLSelectElement;
   };
 
   constructor(table: HTMLTableElement, readonly index: number) {
@@ -139,10 +225,51 @@ class Sheet {
       else if (merged) this.kind.set(r, 'group');
     }
     this.rows = bodyRows.filter((r) => !this.kind.has(r));
+    this.marks();
     this.rows.forEach((r) => this.parse(r));
     this.detect();
     this.texts();
     this.build();
+  }
+
+  // Each data row's id, the rows that cannot be hidden, and the data rows under each group row and above each total
+  // row, in the page's order.
+  marks() {
+    const totals = TOTALS_TABLE.test(cellText(this.heads[0]));
+    const raw = !!this.table.querySelector('[data-v], tr.row-total');
+    const seen = new Map<string, number>();
+    for (const r of this.rows) {
+      const first = cellText(this.cols.get(r)![0]);
+      if (totals || r.hasAttribute('data-sheet-fixed')) this.fixed.add(r);
+      else if (!raw && TOTAL_ROW.test(first)) {
+        this.fixed.add(r);
+        this.stale.add(r);
+      }
+      const id = r.dataset.sheetId || first || Array.from(r.cells).map(cellText).join(' ').slice(0, 60);
+      const k = (seen.get(id) ?? 0) + 1;
+      seen.set(id, k);
+      this.ids.set(r, k > 1 ? `${id}#${k}` : id);
+    }
+    let block: HTMLTableRowElement[] = [];
+    let group: HTMLTableRowElement[] | null = null;
+    for (const r of this.order) {
+      const kind = this.kind.get(r);
+      if (kind === 'total') {
+        this.members.set(r, block);
+        block = [];
+        group = null;
+      } else if (kind === 'group') {
+        group = [];
+        this.members.set(r, group);
+      } else {
+        block.push(r);
+        group?.push(r);
+      }
+    }
+  }
+
+  hideable(r: HTMLTableRowElement): boolean {
+    return this.isData(r) && !this.fixed.has(r);
   }
 
   // Long text gets room to read: a minimum width, so a table with many number columns does not squeeze it into a
@@ -178,8 +305,13 @@ class Sheet {
     return out;
   }
 
+  // A cell's number from its text, with its raw value from data-v where the component gives one.
   parse(r: HTMLTableRowElement) {
-    this.nums.set(r, this.cols.get(r)!.map((c) => (c ? parseNumber(cellText(c)) : null)));
+    this.nums.set(r, this.cols.get(r)!.map((c) => {
+      const p = c ? parseNumber(cellText(c)) : null;
+      const v = valueOf(rawCell(c));
+      return p && v !== null ? { ...p, v } : p;
+    }));
   }
 
   // A column is numeric when at least half of its filled cells hold one number, unless its header says
@@ -239,6 +371,16 @@ class Sheet {
     return m ? mx / m : null;
   }
 
+  // A row's raw value k: its data-v-<k>, or the data-v of its cell in the column headed data-k="<k>".
+  value(r: HTMLTableRowElement, k: string): { el: Element | null; base: number } | null {
+    const own = rawNumber(r.getAttribute(`data-v-${k}`));
+    if (own !== null) return { el: null, base: own };
+    const c = this.heads.findIndex((th) => (th?.dataset.k ?? th?.querySelector<HTMLElement>(':scope > [data-k]')?.dataset.k) === k);
+    const el = c >= 0 ? rawCell(this.cols.get(r)![c]) : null;
+    const base = rawNumber(el?.dataset.v);
+    return el && base !== null ? { el, base } : null;
+  }
+
   isData(r: Element | null): r is HTMLTableRowElement {
     return !!r && this.cols.has(r as HTMLTableRowElement) && !this.kind.has(r as HTMLTableRowElement);
   }
@@ -259,6 +401,7 @@ class Sheet {
   // ------------------------------------------------------------------ the frame, the tools and the footer
   build() {
     const t = this.table;
+    const footless = !!t.closest('[data-sheet-foot="off"]');
     const holder = t.closest('.data-table');
     holder?.classList.add('has-sheet');
     this.root.className = 'sheet';
@@ -289,8 +432,25 @@ class Sheet {
       this.stat = stat.value as Stat;
       this.refresh();
     });
+    stat.hidden = footless;
     const show3d = btn('Show in 3D', 'Highlight the selected rows in the 3D model on this page', () => this.show3d());
     show3d.hidden = true;
+    const hide = btn('Hide', 'Hide the selected rows and leave them out of the totals (Delete)', () => this.hideRows(this.picked()));
+    hide.hidden = !this.rows.some((r) => this.hideable(r));
+    // The line above the table while rows are hidden: how many, Show all, and one row back at a time.
+    const note = document.createElement('div');
+    note.className = 'sheet-tools sheet-hidden';
+    note.hidden = true;
+    const noteText = document.createElement('span');
+    noteText.setAttribute('role', 'status');
+    const one = document.createElement('select');
+    one.setAttribute('aria-label', 'Show one hidden row again');
+    one.title = 'Show one hidden row again';
+    one.addEventListener('change', () => {
+      const r = this.rows.find((x) => this.ids.get(x) === one.value);
+      if (r) this.showRows([r]);
+    });
+    note.append(noteText, btn('Show all', 'Show every hidden row again and count it in the totals', () => this.showAll()), one);
     const wrap = btn('Wrap', 'Show all the text in every cell, or two lines of it', () => {
       const on = t.classList.toggle('sheet-wrap');
       wrap.setAttribute('aria-pressed', String(on));
@@ -305,13 +465,13 @@ class Sheet {
       filter, count,
       btn('All', 'Select every row shown', () => this.selectAll()),
       btn('None', 'Clear the selection (Escape)', () => this.clear(true)),
-      stat,
+      hide, stat,
       btn('Copy', 'Copy the selected rows, or every row shown, as tab-separated text for a spreadsheet', () => this.copy()),
       btn('CSV', 'Download the selected rows, or every row shown, as a CSV file', () => this.csv()),
       wrap, show3d, msg,
     );
-    this.ui = { filter, count, stat, show3d, msg };
-    this.root.append(tools, this.frame);
+    this.ui = { filter, count, stat, show3d, msg, hide, note, noteText, one };
+    this.root.append(tools, note, this.frame);
     this.frame.append(t);
     t.classList.add('sheet-table');
     t.setAttribute('role', 'grid');
@@ -323,7 +483,7 @@ class Sheet {
         if (cell && !cell.classList.contains('num') && !cell.hasAttribute('align')) cell.classList.add('sheet-num');
       }
     }
-    if (this.numeric.some(Boolean)) {
+    if (this.numeric.some(Boolean) && !footless) {
       const tf = t.createTFoot();
       tf.className = 'sheet-foot';
       const tr = tf.insertRow();
@@ -342,8 +502,20 @@ class Sheet {
     this.rows.forEach((r) => {
       r.tabIndex = -1;
       r.setAttribute('aria-selected', 'false');
+      if (this.hideable(r) && r.cells[0]) {
+        // No text of its own (the cross is CSS), so the cell's text, its sorting and its copy stay as they were.
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sheet-hide';
+        b.tabIndex = -1;
+        b.title = 'Hide this row and leave it out of the totals (Delete)';
+        b.setAttribute('aria-label', `Hide row ${this.label(r)}`);
+        b.addEventListener('click', (e) => this.hideRows([r], e.detail === 0 ? r : undefined));
+        // inside the cell's line of text, so the column is wide enough for both
+        (r.cells[0].querySelector(':scope > .sheet-text') ?? r.cells[0]).prepend(b);
+      }
     });
-    if (this.rows[0]) this.rows[0].tabIndex = 0;
+    if (this.rows[0]) this.rove(this.rows[0]);
     this.heads.forEach((th, c) => {
       if (!th || th.colSpan > 1) return;
       th.classList.add('sheet-sort');
@@ -492,12 +664,24 @@ class Sheet {
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
       e.preventDefault();
       this.selectAll();
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      this.hideRows(this.sel.has(r) ? this.picked() : [r], r);
+    }
+  }
+
+  // One row of the table is in the Tab order, and its hide button after it.
+  rove(r: HTMLTableRowElement) {
+    for (const x of this.rows) {
+      x.tabIndex = x === r ? 0 : -1;
+      const b = x.cells[0]?.querySelector<HTMLButtonElement>('.sheet-hide');
+      if (b) b.tabIndex = x === r ? 0 : -1;
     }
   }
 
   // Focus a row and scroll the frame so it is not under the sticky header or footer.
   focus(r: HTMLTableRowElement, scroll: boolean) {
-    for (const x of this.rows) x.tabIndex = x === r ? 0 : -1;
+    this.rove(r);
     r.focus({ preventScroll: true });
     if (!scroll) return;
     const f = this.frame;
@@ -548,30 +732,124 @@ class Sheet {
     this.applyFilter();
   }
 
-  // Group rows (a heading across the table) only make sense in the page's order with nothing filtered, and total
-  // rows only with nothing filtered.
+  // Group rows (a heading across the table) only make sense in the page's order with nothing filtered and some of
+  // their rows shown, and total rows only with nothing filtered. The rows the reader hid leave the total rows, which
+  // recalc works out again, but total rows without raw values cannot follow, so they leave too.
   applyFilter() {
     const q = this.ui.filter.value.trim().toLowerCase();
     let hidden = false;
     for (const r of this.rows) {
       const text = Array.from(r.cells).map(cellText).join(' ').toLowerCase();
-      const out = r.hasAttribute('data-sheet-hide') || (!!q && !text.includes(q));
+      const out = r.hasAttribute('data-sheet-hide') || this.hid.has(r) || (this.hid.size > 0 && this.stale.has(r))
+        || (!!q && !text.includes(q));
       hidden ||= r.hasAttribute('data-sheet-hide');
       r.classList.toggle('sheet-out', out);
+      r.classList.toggle('sheet-hid', this.hid.has(r));
       if (out && this.sel.has(r)) this.mark(r, false);
     }
-    for (const [r, kind] of this.kind) r.classList.toggle('sheet-off', !!q || hidden || (kind === 'group' && this.sortDir !== 0));
+    for (const [r, kind] of this.kind) {
+      const rows = this.members.get(r) ?? [];
+      const gone = kind === 'group' && (this.sortDir !== 0 || (rows.length > 0 && rows.every((x) => this.hid.has(x))));
+      r.classList.toggle('sheet-off', !!q || hidden || gone);
+    }
     this.refresh();
+  }
+
+  // ------------------------------------------------------------------ hiding rows
+  // The selected rows still shown that can be hidden.
+  picked(): HTMLTableRowElement[] {
+    return this.shown().filter((r) => this.sel.has(r) && this.hideable(r));
+  }
+
+  // A row's name in the hidden list: its first cell, with the second when the first is a short id.
+  label(r: HTMLTableRowElement): string {
+    const [a, b] = this.cols.get(r)!.map(cellText);
+    const id = !!a && a.length <= 12 && /^[\w.#/-]+$/.test(a) && !!b && !parseNumber(b);
+    const s = id ? `${a} ${b}` : a || b || this.ids.get(r) || '';
+    return s.length > 60 ? `${s.slice(0, 57)}...` : s;
+  }
+
+  // Hide rows. From the keyboard, the focus moves to the next row shown.
+  hideRows(list: HTMLTableRowElement[], from?: HTMLTableRowElement) {
+    const rows = list.filter((r) => this.hideable(r) && !this.hid.has(r));
+    if (!rows.length) return;
+    const shown = this.shown();
+    const at = from ? shown.indexOf(from) : -1;
+    const next = at < 0 ? undefined : shown.slice(at + 1).find((r) => !rows.includes(r))
+      ?? shown.slice(0, at).reverse().find((r) => !rows.includes(r));
+    rows.forEach((r) => this.hid.add(r));
+    changed([this]);
+    if (next) this.focus(next, true);
+    else if (from) this.ui.note.querySelector('button')?.focus();
+  }
+
+  showRows(list: HTMLTableRowElement[]) {
+    list.forEach((r) => this.hid.delete(r));
+    changed([this]);
+  }
+
+  // Every row back, in this table and in the tables its figures come from.
+  showAll() {
+    const list = [this, ...this.sources].filter((s) => s.hid.size);
+    list.forEach((s) => s.hid.clear());
+    changed(list);
+  }
+
+  save() {
+    store(this.key, Array.from(this.hid, (r) => this.ids.get(r)!));
+  }
+
+  restore() {
+    const ids = new Set(stored()[this.key] ?? []);
+    if (!ids.size) return;
+    for (const r of this.rows) if (ids.has(this.ids.get(r)!) && this.hideable(r)) this.hid.add(r);
+    if (this.hid.size) this.applyFilter();
+  }
+
+  // What still counts the hidden rows: the design's own masses and checks, which the build works out from every row.
+  // A table of prices alone feeds no check.
+  design(): string {
+    const heads = this.heads.map(cellText);
+    if (this.heads.some((th) => !!th && (th.hasAttribute('data-sheet-mass') || MASSY.test(cellText(th))))) {
+      return 'The design\'s masses and checks still count them.';
+    }
+    return heads.some((h) => /\bAUD\b/.test(h)) ? '' : 'The design\'s checks still count them.';
+  }
+
+  // The line above the table: the rows hidden here and in the tables its figures come from.
+  note() {
+    const n = this.hid.size;
+    const from = Array.from(this.sources).filter((s) => s.hid.size);
+    const text = this.ui.noteText;
+    text.replaceChildren();
+    const rows = (k: number) => `${k} ${k === 1 ? 'row' : 'rows'}`;
+    if (n) text.append(`${rows(n)} hidden and left out of this table's figures.`);
+    if (n && this.stale.size) {
+      text.append(this.stale.size === 1 ? ' Its total row counts every row, so it is out until Show all.'
+        : ' Its total rows count every row, so they are out until Show all.');
+    }
+    for (const s of from) {
+      const name = norm(s.heading?.textContent ?? '') || 'another table';
+      const a = document.createElement('a');
+      a.href = s.heading?.id ? `#${s.heading.id}` : '#';
+      a.textContent = name;
+      text.append(`${text.childNodes.length ? ' ' : ''}These figures leave out ${rows(s.hid.size)} hidden in `, a, '.');
+    }
+    const why = n ? this.design() : from.map((s) => s.design()).find(Boolean) ?? '';
+    if (why) text.append(` ${why}`);
+    this.ui.note.hidden = !n && !from.length;
+    const one = this.ui.one;
+    one.hidden = !n;
+    one.replaceChildren(new Option('Show one', ''));
+    for (const r of this.rows) if (this.hid.has(r)) one.add(new Option(this.label(r), this.ids.get(r)));
+    one.value = '';
   }
 
   // ------------------------------------------------------------------ footer and count
   format(c: number, v: number, stat: Stat): string {
     if (stat === 'Count') return v.toLocaleString('en-AU');
     const f = this.fmt[c];
-    const dec = stat === 'Mean' ? Math.min(f.dec + 1, 3) : f.dec;
-    const s = (Math.abs(v) < 0.5 * 10 ** -dec ? 0 : v).toLocaleString('en-AU', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-    const pre = f.pre ? (/^[A-Za-z]/.test(f.pre) ? `${f.pre} ` : f.pre) : '';
-    return `${pre}${s}${f.suf ? ` ${f.suf}` : ''}`;
+    return formatValue(v, { ...f, dec: stat === 'Mean' ? Math.min(f.dec + 1, 3) : f.dec });
   }
 
   refresh() {
@@ -584,6 +862,7 @@ class Sheet {
     this.ui.count.textContent = picked
       ? `${picked} of ${shown} selected`
       : shown === this.rows.length ? `${shown} rows` : `${shown} of ${this.rows.length} rows shown`;
+    this.ui.hide.disabled = !this.picked().length;
     if (this.foot.length) {
       for (let c = 0; c < this.ncols; c++) {
         if (!this.numeric[c]) {
@@ -702,6 +981,7 @@ class Sheet {
       return ids.includes(exact ? first : word);
     });
     if (!r) return false;
+    if (this.hid.has(r)) this.showRows([r]);
     if (r.classList.contains('sheet-out')) {
       this.ui.filter.value = '';
       this.applyFilter();
@@ -716,6 +996,146 @@ class Sheet {
   }
 }
 
+// ------------------------------------------------------------------ the figures hidden rows change
+// A value a figure adds up: a row's cell or raw value, or 1 for a count. A hidden row holds nothing.
+interface Term { sheet: Sheet; row: HTMLTableRowElement; el: Element | null; base: number }
+interface Calc {
+  el: HTMLElement; base: number; orig: Node[]; was: string; fmt: { dec: number; pre: string; suf: string };
+  x: number; terms: Term[]; per: Term[] | null; a: number; b: number; sheet: Sheet | null; row: HTMLTableRowElement | null;
+}
+const calcs: Calc[] = [];   // the figures from other tables first, then the total rows, which may add them up
+
+const held = (t: Term) => (t.sheet.hid.has(t.row) ? 0 : t.el ? valueOf(t.el) ?? t.base : t.base);
+const change = (list: Term[]) => list.reduce((d, t) => d + held(t) - t.base, 0);
+const keysOf = (s: string | undefined) => (s ?? '').split(/\s+/).filter(Boolean);
+
+function terms(sheet: Sheet, rows: HTMLTableRowElement[], keys: string[], count = false): Term[] {
+  if (count) return rows.map((row) => ({ sheet, row, el: null, base: 1 }));
+  return rows.flatMap((row) => keys.map((k) => sheet.value(row, k)).filter((v) => v !== null)
+    .map((v) => ({ sheet, row, el: v!.el, base: v!.base })));
+}
+
+function calc(el: HTMLElement, list: Term[], per: Term[] | null = null): Calc | null {
+  const was = norm(el.textContent ?? '');
+  const p = parseNumber(was);
+  const base = valueOf(el);
+  if (!p || base === null || (!list.length && !per)) return null;
+  const sheet = sheets.find((s) => s.table.contains(el)) ?? null;
+  const row = el.closest('tr');
+  return {
+    el, base, was, orig: Array.from(el.childNodes, (n) => n.cloneNode(true)), fmt: { dec: p.dec, pre: p.pre, suf: p.suf },
+    x: el.dataset.calcX ? Number(el.dataset.calcX) : 1, terms: list, per, a: Number(el.dataset.a ?? 0), b: Number(el.dataset.b ?? 0),
+    sheet, row: sheet && row && sheet.isData(row) ? row : null,
+  };
+}
+
+function setupCalcs() {
+  const byKey = new Map(sheets.map((s) => [s.key, s]));
+  for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-calc-of]'))) {
+    const src = byKey.get(el.dataset.calcOf!);
+    if (!src) continue;
+    const where = el.dataset.calcWhere;
+    const rows = src.rows.filter((r) => !r.hasAttribute('data-sheet-nototal') && (where === undefined || r.dataset.sheetGroup === where));
+    const kind = el.dataset.calc;
+    const c = calc(el, terms(src, rows, keysOf(el.dataset.calcK), kind === 'count'),
+      kind === 'ratio' ? terms(src, rows, keysOf(el.dataset.calcPer)) : null);
+    if (!c) continue;
+    calcs.push(c);
+    c.sheet?.sources.add(src);
+  }
+  for (const s of sheets) {
+    for (const [r, kind] of s.kind) {
+      const rows = (s.members.get(r) ?? []).filter((x) => !x.hasAttribute('data-sheet-nototal'));
+      if (kind === 'total') {
+        s.cols.get(r)!.forEach((cell, col) => {
+          const el = rawCell(cell);
+          if (!el || el.dataset.calcOf) return;
+          const list = rows.map((row) => ({ row, el: rawCell(s.cols.get(row)![col]) }))
+            .filter((x) => rawNumber(x.el?.dataset.v) !== null)
+            .map((x) => ({ sheet: s, row: x.row, el: x.el, base: rawNumber(x.el!.dataset.v)! }));
+          const c = calc(el, list);
+          if (c) calcs.push(c);
+        });
+      } else {
+        for (const el of Array.from(r.querySelectorAll<HTMLElement>('[data-calc-k][data-v]:not([data-calc-of])'))) {
+          const c = calc(el, terms(s, rows, keysOf(el.dataset.calcK)));
+          if (c) calcs.push(c);
+        }
+      }
+    }
+  }
+}
+
+// Work every figure out again from what the rows hold now. With nothing hidden each shows the build's own text.
+function recalc() {
+  const touched = new Map<Sheet, Set<HTMLTableRowElement>>();
+  for (const c of calcs) {
+    const moved = change(c.terms);
+    let v: number;
+    if (c.per) {
+      const den = c.b + change(c.per);
+      v = !moved && den === c.b ? c.base : den ? (100 * (c.a + moved)) / den : 0;
+    } else {
+      v = c.terms.every((t) => t.sheet.hid.has(t.row)) ? 0 : c.base + c.x * moved;
+    }
+    const same = Math.abs(v - c.base) < 1e-9;
+    if (same ? !c.el.hasAttribute('data-was') : current.get(c.el) === v) continue;   // nothing new to show
+    if (same) {
+      current.delete(c.el);
+      c.el.removeAttribute('data-was');
+      c.el.replaceChildren(...c.orig.map((n) => n.cloneNode(true)));
+    } else {
+      current.set(c.el, v);
+      c.el.dataset.was = c.was;
+      const now = document.createElement('span');
+      now.className = 'sheet-now';
+      now.textContent = formatValue(v, c.fmt);
+      c.el.replaceChildren(now);
+    }
+    if (c.sheet && c.row) {
+      if (!touched.has(c.sheet)) touched.set(c.sheet, new Set());
+      touched.get(c.sheet)!.add(c.row);
+    }
+  }
+  for (const [s, rows] of touched) {
+    rows.forEach((r) => s.parse(r));
+    s.refresh();
+  }
+  sheets.forEach((s) => s.note());
+}
+
+// After rows are hidden or shown: keep them, filter the tables again and work the figures out again.
+function changed(list: Sheet[]) {
+  for (const s of list) {
+    s.save();
+    s.applyFilter();
+  }
+  recalc();
+}
+
+// Each table's key: its data-sheet-key, or the heading above it, with a number after the first of the same key.
+function keys() {
+  const heads = Array.from(document.querySelectorAll<HTMLElement>('.sl-markdown-content :is(h2, h3)'));
+  const used = new Set<string>();
+  const own = (s: Sheet) => s.table.closest<HTMLElement>('[data-sheet-key]')?.dataset.sheetKey;
+  for (const s of sheets) {
+    for (const h of heads) if (h.compareDocumentPosition(s.root) & Node.DOCUMENT_POSITION_FOLLOWING) s.heading = h;
+    const k = own(s);
+    if (k && !used.has(k)) {
+      s.key = k;
+      used.add(k);
+    }
+  }
+  for (const s of sheets) {
+    if (s.key) continue;
+    const base = own(s) || (s.heading ? s.heading.id || slug(norm(s.heading.textContent ?? '')) : 'table');
+    let k = base;
+    for (let i = 2; used.has(k); i++) k = `${base}-${i}`;
+    s.key = k;
+    used.add(k);
+  }
+}
+
 // ------------------------------------------------------------------ start
 function start() {
   const tables = Array.from(document.querySelectorAll('.sl-markdown-content table')) as HTMLTableElement[];
@@ -724,6 +1144,10 @@ function start() {
     if (!t.tBodies.length || !t.tBodies[0].rows.length) continue;
     sheets.push(new Sheet(t, sheets.length));
   }
+  keys();
+  sheets.forEach((s) => s.restore());
+  setupCalcs();
+  recalc();
   document.querySelectorAll('cad-viewer').forEach((v) => ((v as any).partKeys as string[] | undefined)?.forEach((k) => known.add(k)));
   sheets.forEach((s) => s.update3d());
   document.fonts?.ready.then(() => fit(sheets));
