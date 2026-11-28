@@ -286,6 +286,19 @@ SECTIONS = [("A", 2300.0, "day", "THROUGH THE DESK AND THE BED, BED UP"), ("B", 
             ("C", 4400.0, "day", "THROUGH THE PLINTH, THE WASHER AND THE BENCH"), ("D", 5600.0, "day", "THROUGH THE WET ROOM, WELL AND GREY TANK")]
 
 
+def _support_rails(lay) -> list:
+    """The two legs of each of the bed's support rails (LB-04S) as world boxes, from their 3D model, for the sections."""
+    from ..model.products import build
+    spec = next(i for i in lay.td["items"] if i["id"] == "LB-04S")["model"]
+    model = build(spec, lay.find("LB-04S"), lay, "LB-04S")
+    out = []
+    for s in model.children:
+        if s.label.startswith("support rail"):
+            bb = s.bounding_box()
+            out.append((bb.min.X, bb.min.Y, bb.min.Z, bb.max.X, bb.max.Y, bb.max.Z))
+    return out
+
+
 def _section(sh, C, lay, x, k, ox, oy, letter, what):
     """Section at X looking forward (road side on the right), drawn from the blocks cut by the plane."""
     V = lay.V
@@ -363,6 +376,8 @@ def ct012(prj, model, bom, checks, reg, dwg):
         lv = [(0, "GROUND 0"), (fz, f"FLOOR Z {fz:.0f}"), (V["ceiling_z"], f"CEILING Z {V['ceiling_z']:.0f}"),
               (V["roof_top_z"], f"ROOF {V['roof_top_z']:.0f}"), (V["rail_underside_z"], f"RAIL UNDERSIDE {V['rail_underside_z']:.0f}")]
         if letter in ("A", "B"):
+            for bb in _support_rails(lay):
+                pr.fill(bb, "fill")
             bp, mt = lay.find("LB-03").box, lay.find("LB-01").box
             d = lay.find("LA-09").box
             lv += [(bp[2], f"BED UNDERSIDE +{bp[2] - fz:.0f}"), (mt[5], f"MATTRESS TOP +{mt[5] - fz:.0f}"), (d[5], f"DESK TOP +{d[5] - fz:.0f}")]
@@ -400,7 +415,8 @@ def ct012(prj, model, bom, checks, reg, dwg):
         "CUT PANELS ARE SHADED: THE 30 mm FLOOR, THE 35 mm WALLS, THE 40 mm ROOF AND THE PARTITION. CUT STEEL IS BLACK. THE TYRES ARE "
         "SHADED LIGHT. A WINDOW CUT BY THE PLANE SHOWS ITS GLASS. PHANTOM: A SPACE KEPT CLEAR.",
         "A AND B: BY DAY THE BED LIES UNDER THE CEILING WITH THE BEDDING ON IT. AT NIGHT IT STANDS 75 mm OVER THE DESK TOP WITH 956 mm "
-        "CLEAR ABOVE THE MATTRESS (BED-01, H1). THE LIFT RAILS ARE ON THE SIDE WALLS AHEAD OF AND BEHIND THIS PLANE (CT-010).",
+        "CLEAR ABOVE THE MATTRESS (BED-01, H1). ITS EDGES LIE ON THE SUPPORT RAILS ALONG THE WALLS, CUT IN BLACK (LB-04S). THE LIFT "
+        "RAILS ARE ON THE SIDE WALLS AHEAD OF AND BEHIND THIS PLANE (CT-010).",
         "C: THE BATTERY PLINTH ON THE KERB SIDE, 125 mm OFF THE WALL, WITH THE WASHER ON IT AND THE LOCKERS ABOVE. THE BENCH, THE "
         "FREEZER UNDER THE HOB AND THE RANGE HOOD ON THE ROAD SIDE. THE FRESH TANK SITS BETWEEN THE RAILS ON ITS GUARD.",
         "D: THE TOILET ON THE KERB SIDE, THE SHOWER ZONE ON THE ROAD SIDE OVER THE WELL. THE WELL'S SWITCHING UNIT DRAINS STRAIGHT DOWN "
