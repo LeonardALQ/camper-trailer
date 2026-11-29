@@ -40,7 +40,7 @@ shaders:
   mirror:         {kind: principled, color: [0.95, 0.95, 0.95], metallic: 1.0, roughness: 0.01}
   fabric_mattress: {kind: fabric, color: [0.70, 0.69, 0.66], scale: 400}
   fabric_quilted: {kind: quilted, color: [0.74, 0.73, 0.70], scale: 9}
-  fabric_dark:    {kind: fabric, color: [0.035, 0.037, 0.04], scale: 300}
+  fabric_dark:    {kind: fabric, color: [0.03, 0.032, 0.035], scale: 300, sheen: 0.15, roughness: 0.9, specular: 0.2}
   spacer_mesh:    {kind: fabric, color: [0.06, 0.06, 0.065], scale: 120}
   blind:          {kind: principled, color: [0.70, 0.70, 0.68], roughness: 0.6}
   screen:         {kind: screen, color: [0.02, 0.03, 0.04], emission: [0.10, 0.25, 0.40], strength: 1.5}
@@ -50,7 +50,13 @@ shaders:
   lamp_red:       {kind: principled, color: [0.5, 0.01, 0.005], roughness: 0.1, coat: 1.0}
   lamp_amber:     {kind: principled, color: [0.8, 0.3, 0.0], roughness: 0.1, coat: 1.0}
   lamp_clear:     {kind: principled, color: [0.7, 0.7, 0.7], roughness: 0.05, coat: 1.0}
-  ground:         {kind: ground}
+  powder_black:   {kind: principled, color: [0.018, 0.018, 0.02], roughness: 0.42}
+  mount_dark:     {kind: principled, color: [0.05, 0.05, 0.055], roughness: 0.4, metallic: 0.3}
+  tread_alu:      {kind: principled, color: [0.86, 0.87, 0.88], metallic: 1.0, roughness: 0.36, bump: 0.02, bump_scale: 180}
+  grip_black:     {kind: principled, color: [0.014, 0.014, 0.015], roughness: 0.85, bump: 0.3, bump_scale: 700}
+  glow_strip:     {kind: screen, color: [0.55, 0.62, 0.42], roughness: 0.45, emission: [0.35, 0.85, 0.45], strength: 0.08}
+  security_mesh:  {kind: mesh, color: [0.20, 0.20, 0.21], metallic: 1.0, roughness: 0.45, cover: 0.55}
+  ground:         {kind: ground, dirt: [0.26, 0.15, 0.085], dirt2: [0.19, 0.11, 0.065], stone: [0.48, 0.43, 0.37], stone2: [0.11, 0.09, 0.075], stone_scale: 50}
 
 # by part id, or "part id/sub-part name" for one sub-part of a part
 parts:
@@ -61,6 +67,8 @@ parts:
   BD-04.2: {shader: gelcoat, text: "Polydet GRP skins"}
   BD-02: {shader: gelcoat, text: "Polydet GRP skins"}
   BD-08: {shader: anodised, text: "Aluminium extrusions"}
+  BD-07/inner trim ring: {shader: plastic_white, text: "the inner trim ring (render choice: white)"}
+  BD-15/inner trim ring: {shader: plastic_white, text: "the inner trim ring (render choice: white)"}
   BD-07/door leaf: {shader: gelcoat, text: "composite panel"}
   BD-07/door frame: {shader: aluminium_dull, text: "Aluminium frame"}
   BD-07/tinted window: {shader: acrylic_tinted, text: "tinted acrylic window"}
@@ -78,6 +86,7 @@ parts:
   LB-04.3: {shader: steel_dark, text: "Steel C-channel rail, chain and trolley"}
   LB-04.4: {shader: steel_dark, text: "Steel C-channel rail, chain and trolley"}
   LB-04M: {shader: steel_dark, text: "12 V DC gearmotor, steel shaft and chain"}
+  LB-04S: {shader: steel_dark, text: "Steel angle 2 x 2 x 1/8 in, black"}
   LA-09/desk top: {shader: hpl_desk, text: "25 mm aluminium honeycomb top with HPL facing (decor: render choice)"}
   LA-09/wall cleat: {shader: aluminium, text: "aluminium angle cleat"}
   LA-09/leg: {shader: aluminium, text: "two square legs"}
@@ -85,6 +94,10 @@ parts:
   LA-09S/seat: {shader: fabric_dark, text: "polyester seat"}
   LA-09S/back: {shader: fabric_dark, text: "polyester seat"}
   LA-09S: {shader: anodised, text: "Aluminium frame"}
+  LA-09S/frame pole: {shader: anodised, text: "Aluminium frame"}
+  LA-09S/hub: {shader: plastic_black, text: "the moulded hubs (render choice: black)"}
+  LA-09S/corner pocket: {shader: fabric_dark, text: "polyester seat"}
+  LA-09S/foot: {shader: rubber, text: "rubber feet"}
   LA-11T: {shader: laminate_oak, text: "poplar plywood with a laminate finish (decor: render choice)"}
   LA-11B: {shader: laminate_oak, text: "poplar plywood with a laminate finish (decor: render choice)"}
   LA-11B/worktop: {shader: laminate_top, text: "laminated worktop (decor: render choice)"}
@@ -152,6 +165,21 @@ subparts:
   handle, outside: aluminium
   handle, inside: aluminium
   hinge: aluminium_dull
+  hinge leaf: aluminium_dull
+  lock keep: stainless
+  door catch: plastic_black
+  security door, frame: powder_black
+  security door, hinge leaf: powder_black
+  security door, mesh: security_mesh
+  mount base: mount_dark
+  mount face, bolted to the door frame: mount_dark
+  mount side plate: mount_dark
+  keyway pivot: mount_dark
+  top link: aluminium_dull
+  side link: aluminium_dull
+  landing gear bracket: powder_black
+  landing gear leg: powder_black
+  landing gear foot: rubber
   mattress: fabric_mattress
   quilted top: fabric_quilted
   push latch: chrome
@@ -210,6 +238,12 @@ subparts:
   duct: aluminium_dull
   board panel: plastic_grey
   breaker cover: plastic_grey
+
+# by sub-part name as a regular expression, for numbered sub-parts such as the steps' treads
+subpart_patterns:
+  - {match: "tread \\d+ grip strip", shader: grip_black}
+  - {match: "tread \\d+ glow strip", shader: glow_strip}
+  - {match: "tread \\d+", shader: tread_alu}
 
 # the first phrase found in the part's material text
 keywords:

@@ -1,21 +1,28 @@
 #!/bin/sh
 # `make video`: render the walkthrough from the build's glb, encode it and write site/public/video/. Runs in the
 # render image (docker/render). A stopped render resumes: frames already in $FRAMES are kept and skipped.
-#   GLB      the model, build/trailer/trailer.glb
-#   FRAMES   where the frames go, build/render/frames (deleted once the video is encoded)
-#   SAMPLES  Cycles' most samples a pixel, with adaptive sampling and the denoiser (7 takes about 4 s a frame)
-#   THREADS  CPU threads for Cycles, at most 64
+#   GLB      the model: build/trailer/trailer-camp.glb (steps out, doors open) when the build wrote it, else
+#            build/trailer/trailer.glb
+#   FRAMES   where the frames go, build/render/frames (deleted once the video is encoded). Empty it when the glb
+#            changed since its frames were made
+#   SAMPLES  Cycles' most samples a pixel, with adaptive sampling and the denoiser
+#   SAMPLES_WET  the same for the frames that look into the wet room
+#   THREADS  CPU threads for Cycles, at most 64 (48 while another build shares the host)
 set -eu
-GLB=${GLB:-build/trailer/trailer.glb}
+if [ -z "${GLB:-}" ]; then
+  GLB=build/trailer/trailer.glb
+  [ -f build/trailer/trailer-camp.glb ] && GLB=build/trailer/trailer-camp.glb
+fi
 FRAMES=${FRAMES:-build/render/frames}
 SAMPLES=${SAMPLES:-7}
+SAMPLES_WET=${SAMPLES_WET:-10}
 THRESHOLD=${THRESHOLD:-0.05}
-THREADS=${THREADS:-64}
+THREADS=${THREADS:-48}
 KBPS=${KBPS:-3400}
 OUT=site/public/video
 mkdir -p "$FRAMES" "$OUT"
 blender -b --factory-startup -P render/walkthrough.py -- --glb "$GLB" --mode video --out "$FRAMES" \
-  --samples "$SAMPLES" --threshold "$THRESHOLD" --threads "$THREADS" --guiding 0
+  --samples "$SAMPLES" --samples-wet "$SAMPLES_WET" --threshold "$THRESHOLD" --threads "$THREADS" --guiding 0
 # two passes at a fixed bitrate keep the file near 20 MB or under
 cd "$FRAMES"
 ffmpeg -hide_banner -loglevel error -y -framerate 30 -i f%04d.jpg -c:v libx264 -preset slow -b:v "${KBPS}k" \

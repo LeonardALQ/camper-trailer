@@ -2,9 +2,11 @@
 
     blender -b --factory-startup -P render/walkthrough.py -- --glb build/trailer/trailer.glb --mode MODE --out DIR
 
-Modes: check (the camera's clearance and pace only), stills (the five stills), video (every frame, skipping frames
+Modes: check (the camera's clearance and pace only), stills (the six stills), video (every frame, skipping frames
 already in DIR, so a stopped render resumes), calibrate (the sun against the sky). The model is the build's glb, in
-metres, X forward to back, Y kerb side negative, Z up from the ground. Every part takes a material from
+metres, X forward to back, Y kerb side negative, Z up from the ground. The camp glb (build/trailer/trailer-camp.glb)
+has the steps folded out and both doors open, so the walk climbs the entry door's treads. On the travel glb the
+entry door is swung open here and the eye climbs the nominal treads' heights. Every part takes a material from
 render/materials.yaml. The lights inside are render-only: the model has no light fittings.
 """
 import argparse
@@ -36,49 +38,93 @@ SUN_STRENGTH = 70.0                       # W/m2 (Blender units): 4.5 times the 
 SKY_STRENGTH = 1.0
 
 STILLS = {                                # name: time in s on the walk
-    "1-outside-at-the-door": 0.5,
-    "2-the-doorway": 7.4,
-    "3-desk-and-bed": 15.1,
-    "4-kitchen": 20.3,
-    "5-wet-room": 39.0,
+    "1-outside-at-the-steps": 1.5,
+    "2-climbing": 7.4,
+    "3-the-doorway": 10.6,
+    "4-desk-and-bed": 16.6,
+    "5-kitchen": 21.8,
+    "6-wet-room": 40.4,
 }
+POSTER = "3-the-doorway"
 
-# The walk: (time s, eye position m, point looked at m). Inside, the eye is EYE_M above the floor. It walks to the
-# door from the kerb side, steps up and in facing the kitchen tower, turns to the desk under the bed, round to the
-# kitchen and the laundry, walks to the inner door as it opens, steps in and looks from the rear door to the toilet,
-# then steps back out and turns to the entry door.
+# The entry door's fold-out steps (BD-16.1, Torklift's five-step A9105) at camp: each tread's top above the ground
+# and its middle out from the kerb wall's face, m (fx42-detail). The camp glb's own treads replace these.
+TREADS = [(0.885, 0.142), (0.695, 0.332), (0.504, 0.522), (0.314, 0.712), (0.123, 0.902)]
+WALL_Y = -1.2                             # the kerb wall's outer face
+DOOR_X = 3.773                            # the entry door's middle
+DOOR_HEAD = 2.660                         # the entry door's head above the ground, read from the model when it can
+BD07_KNUCKLES = (3.4605, -1.205)          # the entry door's hinge line (fx42-detail)
+BD07_OPEN = -100.0                        # the travel glb's entry door swung open on it. The camp glb's stands open
+BD07_SWING = {"door leaf", "tinted window", "pleated blind", "handle, outside", "handle, inside", "hinge leaf",
+              "security door, frame", "security door, mesh", "security door, hinge leaf", "door catch"}
 IN_Z = FLOOR_Z + EYE_M
-WALK = [
-    (0.0, (5.45, -3.70, EYE_M), (3.77, -1.20, 1.75)),
-    (3.0, (4.20, -2.55, EYE_M), (3.77, -0.40, 2.05)),
-    (5.5, (3.82, -1.78, 1.78), (3.80, 0.40, 2.30)),
-    (7.5, (3.775, -1.22, 2.28), (3.85, 0.80, 2.35)),
-    (9.5, (3.80, -0.70, IN_Z), (3.95, 1.00, 2.10)),
-    (12.0, (3.84, -0.42, IN_Z), (3.00, 0.60, 2.00)),
-    (14.5, (3.88, -0.30, IN_Z), (2.15, 0.00, 1.70)),
-    (16.0, (3.90, -0.25, IN_Z), (2.15, -0.25, 1.75)),
-    (20.5, (3.98, -0.22, IN_Z), (4.45, 1.00, 1.90)),
-    (22.5, (4.08, -0.05, IN_Z), (4.95, 0.90, 1.85)),
-    (27.0, (4.18, 0.18, IN_Z), (4.70, -0.90, 1.85)),
-    (30.0, (4.50, 0.06, IN_Z), (5.19, 0.01, 2.20)),
-    (32.0, (4.95, 0.02, IN_Z), (5.80, 0.00, 2.10)),
-    (34.5, (5.30, 0.00, IN_Z), (6.20, -0.05, 2.00)),
-    (39.0, (5.32, 0.00, IN_Z), (6.00, -0.85, 1.90)),
-    (42.5, (4.65, -0.15, IN_Z), (3.77, -1.20, 1.90)),
+
+# The walk inside, after the climb, as (time after stepping in s, eye m, point looked at m): the desk under the bed,
+# round to the kitchen and the laundry, to the inner door as it opens, into the wet room from the rear door to the
+# toilet, then back out turning to the entry door.
+INSIDE = [
+    (0.0, (3.80, -0.72, IN_Z), (3.95, 1.00, 2.10)),
+    (2.5, (3.84, -0.42, IN_Z), (3.00, 0.60, 2.00)),
+    (5.0, (3.88, -0.30, IN_Z), (2.15, 0.00, 1.70)),
+    (6.5, (3.90, -0.25, IN_Z), (2.15, -0.25, 1.75)),
+    (11.0, (3.98, -0.22, IN_Z), (4.45, 1.00, 1.90)),
+    (13.0, (4.08, -0.05, IN_Z), (4.95, 0.90, 1.85)),
+    (17.5, (4.18, 0.18, IN_Z), (4.70, -0.90, 1.85)),
+    (20.5, (4.50, 0.06, IN_Z), (5.19, 0.01, 2.20)),
+    (22.5, (4.95, 0.02, IN_Z), (5.80, 0.00, 2.10)),
+    (25.0, (5.30, 0.00, IN_Z), (6.20, -0.05, 2.25)),
+    (29.5, (5.32, 0.00, IN_Z), (6.00, -0.85, 2.00)),
+    (33.0, (4.65, -0.15, IN_Z), (3.77, -1.20, 1.90)),
 ]
-DURATION = WALK[-1][0]
-WR04_OPEN = (28.5, 31.0, 92.0)            # the wet room's inner door opens between these times, to this angle
-BD07_OPEN = -100.0                        # the entry door stands open, swung out on its front edge
-EXPOSURE = [(0.0, -4.6), (5.0, -4.6), (9.5, 0.3)]   # EV: outside, then inside as an eye adjusts
+WR04_OPEN = (19.0, 21.5, 92.0)            # after stepping in, the inner door opens between these times, to this angle
+WET_ROOM = (20.5, 31.5)                   # after stepping in, the frames that look into the wet room
+EXPOSURE_OUT = -4.6                       # EV in the sun outside
+EXPOSURE_CLIMB = [(5.0, -4.6), (7.4, -1.3), (9.0, -0.4)]   # eased up as the doorway fills the view on the steps
+# EV inside, by time after stepping in: down while the open rear door shows the sunlit ground, and at the end, when
+# the open entry door does
+EXPOSURE_INSIDE = [(0.3, 0.3), (21.0, 0.3), (23.5, -1.9), (27.0, -1.9), (29.5, -1.5), (31.0, -1.0), (33.0, -1.0)]
 
 # render-only lights: the services give zones, not places (data/services.yaml): soft ceiling discs in the living
 # area and the wet room's 24 V light. Position m, diameter m, power W.
 LIGHTS = [
     ((3.80, -0.30, 2.917), 0.13, 6.0),
     ((4.62, 0.05, 2.917), 0.13, 6.0),
-    ((5.70, 0.00, 2.917), 0.13, 5.0),
+    ((5.70, 0.00, 2.912), 0.24, 16.0),
 ]
 LIGHT_COLOUR = (1.0, 0.86, 0.72)          # about 3,500 K
+
+
+def walk_keys(treads, head):
+    """The whole walk as (time s, eye m, point looked at m), with the times it steps in and the exposure's keys. It
+    walks up to the entry door's steps from the kerb side, climbs them with the eye 1.65 m over each tread in turn,
+    ducks under the door's head by enough to keep CLEAR_M, and goes on with INSIDE."""
+    x = DOOR_X
+    keys = [
+        (0.0, (5.25, -4.45, EYE_M), (3.77, -1.30, 1.30)),
+        (2.6, (4.45, -3.30, EYE_M), (3.77, -1.40, 1.05)),
+        (5.0, (x, -2.40, EYE_M), (x, -1.50, 1.10)),
+    ]
+    looks = [(x + 0.01, -1.10, 1.30), (x + 0.02, -0.60, 1.60), (x + 0.04, 0.00, 1.85), (x + 0.07, 0.50, 2.05),
+             (x + 0.10, 0.90, 2.20)]
+    t = 5.0
+    climb = sorted(treads, key=lambda r: -r[1])                 # from the bottom tread up
+    duck = min(head - CLEAR_M - 0.04, climb[-1][0] + EYE_M)
+    for i, (top, out) in enumerate(climb):
+        y = WALL_Y - out + 0.03
+        z = top + EYE_M if i < len(climb) - 1 else min(top + EYE_M, duck + 0.04)  # stooping on the top one
+        look = looks[min(i, len(looks) - 1)]
+        t += 0.55                                               # the rise onto the tread
+        keys.append((t, (x, y, z), look))
+        t += 0.25                                               # a moment on it
+        keys.append((t, (x, y + 0.04, z), look))
+    t += 0.7
+    keys.append((t, (x + 0.005, WALL_Y + 0.03, duck), (x + 0.12, 1.00, 2.25)))
+    t += 0.65
+    keys.append((t, (x + 0.015, -0.95, 0.5 * (duck + IN_Z) + 0.02), (x + 0.17, 1.00, 2.15)))
+    t_in = t + 0.6
+    keys += [(t_in + dt, p, q) for dt, p, q in INSIDE]
+    exposure = [(0.0, EXPOSURE_OUT)] + EXPOSURE_CLIMB + [(t_in + dt, ev) for dt, ev in EXPOSURE_INSIDE]
+    return keys, t_in, exposure
 
 
 def parse():
@@ -90,10 +136,11 @@ def parse():
     p.add_argument("--mode", choices=("check", "stills", "video", "calibrate"), default="check")
     p.add_argument("--out", required=True)
     p.add_argument("--samples", type=int, default=128)
+    p.add_argument("--samples-wet", type=int, default=0, help="samples for the frames that look into the wet room")
     p.add_argument("--threshold", type=float, default=0.02)
     p.add_argument("--threads", type=int, default=64)
     p.add_argument("--percent", type=int, default=100)
-    p.add_argument("--frames", default="", help="first-last, a subset of the video's frames")
+    p.add_argument("--frames", default="", help="first-last or a comma list, a subset of the video's frames")
     p.add_argument("--stills", default="", help="comma-separated still names, all by default")
     p.add_argument("--guiding", type=int, default=0, help="Cycles path guiding, 1 for the stills")
     p.add_argument("--save-blend", default="")
@@ -267,6 +314,20 @@ class Shaders:
             L.new(gl.outputs["BSDF"], mix.inputs[2])
             L.new(mix.outputs["Shader"], out.inputs["Surface"])
             return mat
+        if kind == "mesh":
+            # a fine woven mesh seen from a metre or more: a see-through veil of wire, its open area the
+            # transparent share, since a true 2 mm weave would shimmer in moire at this resolution
+            tr = N.new("ShaderNodeBsdfTransparent")
+            wire = N.new("ShaderNodeBsdfPrincipled")
+            wire.inputs["Base Color"].default_value = (*s["color"], 1)
+            wire.inputs["Metallic"].default_value = s.get("metallic", 1.0)
+            wire.inputs["Roughness"].default_value = s.get("roughness", 0.45)
+            mix = N.new("ShaderNodeMixShader")
+            mix.inputs["Fac"].default_value = s.get("cover", 0.5)
+            L.new(tr.outputs["BSDF"], mix.inputs[1])
+            L.new(wire.outputs["BSDF"], mix.inputs[2])
+            L.new(mix.outputs["Shader"], out.inputs["Surface"])
+            return mat
         if kind == "frosted":
             ff = front_fresnel()
             tl = N.new("ShaderNodeBsdfTranslucent")
@@ -322,7 +383,7 @@ class Shaders:
             bump_strength = 0.03
         elif kind in ("fabric", "quilted"):
             colour = tuple(s["color"])
-            extra = {"Sheen Weight": 0.6, "Sheen Roughness": 0.4}
+            extra = {"Sheen Weight": s.get("sheen", 0.6), "Sheen Roughness": 0.4}
             if kind == "fabric":
                 bump_h = noise(s.get("scale", 300.0), detail=3.0).outputs["Fac"]
                 bump_strength = 0.15
@@ -340,24 +401,56 @@ class Shaders:
                 bump_h = cl.outputs["Value"]
                 bump_strength = 0.6
         elif kind == "ground":
-            # dry grass in patches over pale red dirt, a campsite's ground, its grain in the fine noise's bump
-            big = noise(0.6, detail=4.0, rough=0.55)
-            dirt, grass = (0.30, 0.19, 0.11), (0.33, 0.28, 0.14)
-            base = ramp(big.outputs["Fac"], grass, dirt, 0.42, 0.58)
-            fine = noise(35.0, detail=6.0, rough=0.65)
-            vr = N.new("ShaderNodeMapRange")
-            vr.inputs["From Min"].default_value = 0.3
-            vr.inputs["From Max"].default_value = 0.7
-            vr.inputs["To Min"].default_value = 0.65
-            vr.inputs["To Max"].default_value = 1.15
-            L.new(fine.outputs["Fac"], vr.inputs["Value"])
-            hsv = N.new("ShaderNodeHueSaturation")
-            L.new(base, hsv.inputs["Color"])
-            L.new(vr.outputs["Result"], hsv.inputs["Value"])
-            colour = hsv.outputs["Color"]
-            bump_h = fine.outputs["Fac"]
-            bump_strength = 0.5
-            s = dict(s, roughness=0.92)
+            # red-brown dirt, varied gently over metres, strewn with fine gravel in drifts: small stones from a
+            # Voronoi pattern (about 20 mm), each its own shade, and a sandy grain over everything in the bump
+            def maprange(sock, a0, a1, b0, b1):
+                m = N.new("ShaderNodeMapRange")
+                m.interpolation_type = "SMOOTHSTEP"
+                m.inputs["From Min"].default_value, m.inputs["From Max"].default_value = a0, a1
+                m.inputs["To Min"].default_value, m.inputs["To Max"].default_value = b0, b1
+                L.new(sock, m.inputs["Value"])
+                return m.outputs["Result"]
+
+            def vmath(op, a_, b_):
+                v = N.new("ShaderNodeVectorMath")
+                v.operation = op
+                for i, x in enumerate((a_, b_)):
+                    if isinstance(x, (int, float)):
+                        v.inputs["Scale"].default_value = x
+                    elif isinstance(x, tuple):
+                        v.inputs[i].default_value = x
+                    else:
+                        L.new(x, v.inputs["Scale"] if op == "SCALE" and i == 1 else v.inputs[i])
+                return v.outputs["Vector"]
+
+            big = noise(0.25, detail=2.0, rough=0.5)
+            dirt = ramp(big.outputs["Fac"], s["dirt"], s["dirt2"], 0.25, 0.75)
+            drift = maprange(noise(1.1, detail=3.0, rough=0.5).outputs["Fac"], 0.36, 0.56, 0.0, 1.0)
+            mp = N.new("ShaderNodeMapping")
+            mp.inputs["Scale"].default_value = (s.get("stone_scale", 50.0),) * 3
+            L.new(geo.outputs["Position"], mp.inputs["Vector"])
+            vo = N.new("ShaderNodeTexVoronoi")
+            vo.feature = "F1"
+            L.new(mp.outputs["Vector"], vo.inputs["Vector"])
+            stone = maprange(vo.outputs["Distance"], 0.42, 0.28, 0.0, 1.0)
+            cover = N.new("ShaderNodeMath")
+            cover.operation = "MULTIPLY"
+            L.new(stone, cover.inputs[0])
+            L.new(drift, cover.inputs[1])
+            shade = N.new("ShaderNodeSeparateColor")
+            L.new(vo.outputs["Color"], shade.inputs["Color"])
+            pebble = ramp(shade.outputs["Red"], s["stone2"], s["stone"], 0.0, 1.0)
+            mixed = vmath("ADD", dirt, vmath("SCALE", vmath("SUBTRACT", pebble, dirt), cover.outputs["Value"]))
+            grain = noise(240.0, detail=3.0, rough=0.6)
+            colour = vmath("SCALE", mixed, maprange(grain.outputs["Fac"], 0.3, 0.7, 0.86, 1.1))
+            h = N.new("ShaderNodeMath")
+            h.operation = "MULTIPLY_ADD"
+            h.inputs[1].default_value = 0.25
+            L.new(grain.outputs["Fac"], h.inputs[0])
+            L.new(cover.outputs["Value"], h.inputs[2])
+            bump_h = h.outputs["Value"]
+            bump_strength = 0.8
+            s = dict(s, roughness=0.9, bump_distance=0.004)
         else:
             raise SystemExit("unknown shader kind %s in %s" % (kind, name))
 
@@ -374,6 +467,8 @@ class Shaders:
                 b.inputs["Coat Roughness"].default_value = 0.05
             if s.get("anisotropic"):
                 b.inputs["Anisotropic"].default_value = s["anisotropic"]
+            if "specular" in s:
+                b.inputs["Specular IOR Level"].default_value = s["specular"]
             for k, v in extra.items():
                 b.inputs[k].default_value = v
             if kind == "screen":
@@ -388,7 +483,7 @@ class Shaders:
                 return normal_in
             bp = N.new("ShaderNodeBump")
             bp.inputs["Strength"].default_value = min(1.0, bump_strength)
-            bp.inputs["Distance"].default_value = 0.001
+            bp.inputs["Distance"].default_value = s.get("bump_distance", 0.001)
             L.new(bump_h, bp.inputs["Height"])
             if normal_in is not None:
                 L.new(normal_in, bp.inputs["Normal"])
@@ -428,15 +523,19 @@ def assign_materials(meshes, spec, parts_json):
         texts = {k: (p.get("material") or "") for k, p in json.load(open(parts_json))["parts"].items()}
     sh = Shaders(spec)
     parts, subs = spec.get("parts", {}), spec.get("subparts", {})
+    patterns = [(re.compile(p["match"]), p["shader"]) for p in spec.get("subpart_patterns", [])]
     used = {}
     fallback = []
     for o in meshes:
         group, pid, _, sub = part_info(o)
         name = None
+        pattern = next((shader for rx, shader in patterns if sub and rx.fullmatch(sub)), None)
         if sub and "%s/%s" % (pid, sub) in parts:
             name = parts["%s/%s" % (pid, sub)]["shader"]
         elif sub and sub in subs:
             name = subs[sub]
+        elif pattern:
+            name = pattern
         elif pid in parts:
             name = parts[pid]["shader"]
         else:
@@ -468,9 +567,13 @@ def find(pid, sub=None):
             yield o
 
 
+STATE = {"t_in": 10.95}                   # the walk's time of stepping in, set by build
+
+
 def wr04_angle(t):
     """The inner door's angle in degrees at time t: shut, then eased open, then held."""
     t0, t1, ang = WR04_OPEN
+    t -= STATE["t_in"]
     s = min(1.0, max(0.0, (t - t0) / (t1 - t0)))
     return ang * s * s * (3 - 2 * s)
 
@@ -544,14 +647,14 @@ def setup_world_and_lights(lo):
         lo_.visible_camera = True
         sc.collection.objects.link(lo_)
 
-    # the ground: a 400 m square under the tyres
-    bpy.ops.mesh.primitive_plane_add(size=400.0, location=(4.0, 0.0, lo.z))
+    # the ground: a 400 m square at Z 0, the model's ground, so the tyres sit 20 mm into it as if loaded
+    bpy.ops.mesh.primitive_plane_add(size=400.0, location=(4.0, 0.0, 0.0))
     g = bpy.context.active_object
     g.name = "ground"
     return g
 
 
-def setup_camera(walk, frames):
+def setup_camera(walk, frames, exposure):
     sc = bpy.context.scene
     cam = bpy.data.cameras.new("eye")
     cam.lens = 20.0
@@ -572,7 +675,7 @@ def setup_camera(walk, frames):
         co.keyframe_insert("rotation_euler", frame=f)
     edit.keyframe_new_interpolation_type = "BEZIER"
     ex = sc.view_settings
-    for t, ev in EXPOSURE:
+    for t, ev in exposure:
         ex.exposure = ev
         ex.keyframe_insert("exposure", frame=1 + t * FPS)
     return co
@@ -777,27 +880,72 @@ def calibrate(a):
 
 # ---------- main ----------
 
+def world_box(objs):
+    pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
+    return Vector(map(min, *pts)), Vector(map(max, *pts))
+
+
+def camp_treads():
+    """The entry door's treads as (top m, middle out from the wall m), read from BD-16.1's grip strips at camp."""
+    out = []
+    for o in bpy.data.objects:
+        g, pid, part, sub = part_info(o)
+        if pid == "BD-16.1" and sub and re.fullmatch(r"tread \d+ grip strip", sub):
+            lo, hi = world_box([o])
+            out.append((round(hi.z, 4), round(WALL_Y - 0.5 * (lo.y + hi.y), 4)))
+    return sorted(out, key=lambda r: r[1])
+
+
+def door_head():
+    """The entry door's head: the lowest of its frame and trim ring over the doorway's middle."""
+    objs = [o for o in find("BD-07", "door frame")] + [o for o in find("BD-07", "inner trim ring")]
+    if not objs:
+        return DOOR_HEAD
+    v, t = mesh_arrays(objs)
+    tree = bvh_of(v, t)
+    heads = []
+    for y in (WALL_Y - 0.004, WALL_Y + 0.02, WALL_Y + 0.038):
+        hit = tree.ray_cast(Vector((DOOR_X, y, 1.8)), Vector((0, 0, 1)), 2.0)
+        if hit[0] is not None:
+            heads.append(hit[0].z)
+    return min(heads) if heads else DOOR_HEAD
+
+
 def build(a):
     meshes, lo, hi = import_model(a.glb)
     spec = yaml.safe_load(open(a.materials))
     parts_json = a.parts or os.path.join(os.path.dirname(a.glb), "trailer.parts.json")
-    # the entry door's pleated blind is up by day, so it is left out of the render
-    for o in find("BD-07", "pleated blind"):
-        o.hide_render = True
     assign_materials(meshes, spec, parts_json)
-    frames = int(round(DURATION * FPS)) + 1
-    hinge("BD-07", {"door leaf", "tinted window", "pleated blind", "handle, outside", "handle, inside"},
-          (3.4865, -1.1825), BD07_OPEN)
+    bd07 = next(o for o in bpy.data.objects if part_info(o)[1] == "BD-07" and part_info(o)[2] is o)
+    camp = bd07.name.rstrip(".0123456789").endswith(", open")
+    treads = camp_treads() if camp else []
+    if len(treads) != len(TREADS) or any(abs(p[0] - q[0]) > 0.03 or abs(p[1] - q[1]) > 0.03
+                                         for p, q in zip(treads, TREADS)):
+        print("treads in the model %s, so the walk climbs the nominal %s" % (treads, TREADS))
+        treads = TREADS
+    if not camp:
+        hinge("BD-07", BD07_SWING, BD07_KNUCKLES, BD07_OPEN)
+    head = door_head()
+    keys, t_in, exposure = walk_keys(treads, head)
+    STATE.update(t_in=t_in, camp=camp, treads=treads, head=round(head, 4))
+    print("camp state %s, treads %s, door head %.3f m, in at %.2f s" % (camp, treads, head, t_in))
+    frames = int(round(keys[-1][0] * FPS)) + 1
     wr04 = hinge("WR-04", {"door leaf", "lever, living side", "lever, wet room side"}, (5.195, 0.294), 0.0,
                  frames=frames)
     ground = setup_world_and_lights(lo)
     ground.data.materials.append(Shaders(spec).get("ground"))
-    walk = Walk(WALK)
-    setup_camera(walk, frames)
+    walk = Walk(keys)
+    setup_camera(walk, frames, exposure)
     sc = bpy.context.scene
     sc.frame_start, sc.frame_end = 1, frames
     moving = list(wr04.children_recursive)
     return walk, frames, moving
+
+
+def samples_at(a, f):
+    """The frame's samples: more in the wet room, where the light is mostly bounced and the denoiser blots."""
+    t = (f - 1) / FPS - STATE["t_in"]
+    return a.samples_wet if a.samples_wet and WET_ROOM[0] <= t <= WET_ROOM[1] else a.samples
 
 
 def main():
@@ -823,16 +971,21 @@ def main():
         names = [n for n in STILLS if not a.stills or n in a.stills.split(",")]
         jobs = [(n, int(round(STILLS[n] * FPS)) + 1) for n in names]
     else:
-        first, last = 1, frames
-        if a.frames:
+        if "," in a.frames:
+            todo = [int(x) for x in a.frames.split(",")]
+        elif a.frames:
             first, last = (int(x) for x in a.frames.split("-"))
-        jobs = [("f%04d" % f, f) for f in range(first, last + 1)]
+            todo = range(first, last + 1)
+        else:
+            todo = range(1, frames + 1)
+        jobs = [("f%04d" % f, f) for f in todo]
     log = open(os.path.join(a.out, "frames.log"), "a")
     for name, f in jobs:
         final = os.path.join(a.out, name + ".jpg")
         if os.path.exists(final):
             continue
         sc.frame_set(f)
+        sc.cycles.samples = samples_at(a, f)
         tmp = os.path.join(a.out, "." + name + ".part.jpg")
         sc.render.filepath = tmp
         t1 = time.time()
@@ -849,12 +1002,15 @@ def main():
             n, f, dt = line.split()
             times[int(f)] = float(dt)
         info = {
-            "frames": frames, "fps": FPS, "poster_frame": int(round(STILLS["2-the-doorway"] * FPS)) + 1,
+            "frames": frames, "fps": FPS, "poster_frame": int(round(STILLS[POSTER] * FPS)) + 1,
             "seconds_per_frame": round(sum(times.values()) / max(1, len(times)), 2),
             "render_minutes": round(sum(times.values()) / 60.0, 1),
             "clearance": report,
+            "model": {"glb": os.path.basename(a.glb), "camp_state": STATE["camp"],
+                      "tread_tops_m": [r[0] for r in STATE["treads"]], "door_head_m": STATE["head"]},
             "settings": {"engine": "Cycles %s, CPU" % bpy.app.version_string, "threads": a.threads,
-                         "resolution": "1920 x 1080", "samples": a.samples, "adaptive_threshold": a.threshold,
+                         "resolution": "1920 x 1080", "samples": a.samples,
+                         "samples_wet_room": a.samples_wet or a.samples, "adaptive_threshold": a.threshold,
                          "denoiser": "OpenImageDenoise, albedo and normal", "path_guiding": bool(a.guiding),
                          "view": "AgX", "motion_blur_shutter": 0.5, "lens_mm": 20.0},
         }
