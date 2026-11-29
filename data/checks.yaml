@@ -209,9 +209,10 @@ trailer_checks:
     title: The body holds its items and keeps the door landings, the desk's chair space, the aisle and the wet room's walk band clear
     type: fit
     zone: inside
+    states: [{step_state: 1}]
     severity: fail
     inputs: []
-    why: Every block inside the body must sit inside it without overlapping another, and no solid item may stand in a keep-clear space (TRAILER.md). The bed is up, as it travels.
+    why: Every block inside the body must sit inside it without overlapping another, and no solid item may stand in a keep-clear space (TRAILER.md). The bed is up, as it travels. The check reads the layout in travel and again at camp (step_state 1), since in travel the walk band LA-K5 gives up the 330 mm inside the rear door that LA-K6 keeps for the stowed step, and at camp the step is out and the walk band runs to the rear wall.
   - id: FIT-03
     title: Fresh, grey and diesel tanks and the XT Air box fit between the rails and the crossmembers
     type: fit
@@ -237,9 +238,10 @@ trailer_checks:
     type: fit
     zone: inside
     state: {bed_state: 1}
+    states: [{step_state: 1}]
     severity: fail
     inputs: []
-    why: H1. The layout is evaluated a second time with the bed lowered to its night stop (bed_state 1), 75 mm above the desk top.
+    why: H1. The layout is evaluated a second time with the bed lowered to its night stop (bed_state 1), 75 mm above the desk top, and again with the steps out at camp (step_state 1), when the walk band LA-K5 runs to the rear wall.
   - id: FIT-07
     title: Wall members clear of every opening, gland, insert strip and each other by 25 mm, and no side-wall bay wider than their pitch
     type: body_members
@@ -796,7 +798,7 @@ trailer_checks:
   - {id: BDY-27, title: "Fold-out steps reach the ground from the floor at design ride height", type: body_steps, body: {item: reach}, severity: fail,
      why: "Torklift's table gives the threshold, from the ground to the bottom of the door's threshold, that each GlowStep Revolution Uprising reaches. BD-16 takes the five-step model where four steps do not reach the floor"}
   - {id: BDY-28, title: "Stowed steps within the space kept for them inside their doors", type: body_steps, body: {item: stowed}, severity: fail,
-     why: "Each step stows upright inside its doorway (BD-16), in the entry landing (LA-K1) and in the 250 mm kept inside the rear door (LA-K6). A solid past them stands in a keep-clear space, the wet room's walk band at the rear door"}
+     why: "Each step stows upright inside its doorway (BD-16), in the entry landing (LA-K1) and in the 330 mm kept inside the rear door in travel (LA-K6), which the wet room's walk band gives up in travel only. A solid past them stands in a keep-clear space, the walk band at the rear door. At camp the steps are out and the check reads each step's mount, which stays inside its doorway, against the landing at the entry door and the sand grate's outer edge at the rear door (WR-02), so the grate lifts out with the step in place"}
   - {id: BDY-19, title: "Roof-to-wall joint holds the fixed roof in a 40 m/s uplift", type: body_roof, severity: fail,
      why: "Report 12 section 3's uplift at 110 km/h into a 36 km/h headwind, on the bonded joiner round the roof edge with half the bond's tensile strength allowed"}
   - {id: BDY-20, title: "Rear wall as the box's rear diaphragm under the body's share of LC5a and LC5b", type: body_end_wall, severity: fail,

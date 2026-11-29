@@ -754,7 +754,7 @@ fixtures:
   - {id: SH-02, what: "Shower bypass mixer and hand shower (WR-08)", line: WR-08, at: [wet_x0 + 25, 1000, floor_z + 1150], size: [50, 120, 120], serves: ["water: shower bypass"]}
   - {id: SH-03, what: "Shower zone drain over the well", line: WR-01, at: [WR_10.cx, WR_10.cy, floor_z + 15], size: [110, 110, 30], needs_run: false}
   - {id: SH-04, what: "DauerShower switching unit in the well (WR-10)", line: WR-10, at: [WR_10.cx, WR_10.cy, WR_10.z0 + 40], size: [200, 200, 60], obstacle: false, needs_run: false}
-  - {id: FW-01, what: "Wet room floor waste with its membrane trap, by the rear door's sand grate", line: WR-01, at: [6050, 0, floor_z + 15], size: [110, 110, 30], needs_run: false}
+  - {id: FW-01, what: "Wet room floor waste with its membrane trap, by the rear door's sand grate", line: WR-01, at: [5915, 0, floor_z + 15], size: [110, 110, 30], needs_run: false}
   - {id: RB-01, what: "Outdoor rinse box, hot and cold, non-return valves (WR-05)", line: WR-05, at: [in_x1 - 30, 905, floor_z + 150], size: [60, 160, 160], serves: ["water: rinse box"]}
   - {id: WT-01, what: "Washer tap behind the dryer, above the battery's 300 mm zone", line: LA-02, at: [LA_14.cx, KW_Y, floor_z + 600], size: [60, 50, 60], needs_run: false}
   - {id: DV-01, what: "Grey tank's lever valve and camlock, kerb side", line: UF-08, at: [5450, -1060, UF_08.z0 - 45], size: [140, 90, 90]}

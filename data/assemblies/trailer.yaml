@@ -135,6 +135,7 @@ params:
   rear_door_y0: -300         # rear door into the wet room, hinged on its kerb-side edge, away from the outdoor unit on the road half
   rear_door_w: 625           # its cut-out, 625 x 1,753 mm
   rear_door_h: 1753
+  rear_step_keep: 330        # LA-K6 in travel: Torklift's 318 mm stowed depth from the door frame, on the tray behind its 5 mm lip, with about 8 mm to spare (est.)
   # ---------------------------------------------------------------- axle (solved)
   axle_x: 4381               # axle group centre from the ball. The build solves it: the middle of the towball window (H17)
   # ---------------------------------------------------------------- water (H13)
@@ -433,14 +434,14 @@ items:
     price: {aud: 1549.99, basis: listing, url: "https://aussietraveller.com.au/products/caravan-dc-door-with-pleated-blind-left-hand-hinge", date: 2026-11-20}
     box: [lz_door_x, -half_in - wall_t, floor_z, lz_door_w, wall_t, lz_door_h]
     mass: {basis: declared, total_kg: 21, maturity: estimate, source: "https://aussietraveller.com.au/products/caravan-dc-door-with-pleated-blind-left-hand-hinge", note: "Listed shipping mass 21 kg (report 19 R19-21), taken as an estimate"}
-    note: VSB1 13.2.1 wants one door on the left side or the rear. The cut-out is 1,753 x 625 mm with a 90 mm top radius. Part 71917500622080 or 081 by hinge side.
+    note: VSB1 13.2.1 wants one door on the left side or the rear. The cut-out is 1,753 x 625 mm with a 90 mm top radius. Part 71917500622080, a left-hand hinge with the handle on the right as seen from outside, the same part as BD-15.
   - id: BD-15
     name: Rear door into the wet room, Aussie Traveller DC 1,750 x 622 with pleated blind, no vent, hinged on its kerb-side edge
     material: "Aluminium frame with a composite panel, tinted acrylic window with a pleated block-out blind, security screen door"
     system: body
-    price: {aud: 1549.99, basis: listing, url: "https://aussietraveller.com.au/products/caravan-dc-door-with-pleated-blind-right-hand-hinge", date: 2026-11-20}
+    price: {aud: 1549.99, basis: listing, url: "https://aussietraveller.com.au/products/caravan-dc-door-with-pleated-blind-left-hand-hinge", date: 2026-11-29, note: "Part 71917500622080, the 1,750 x 622 no-vent door in black with round top corners. Hinged on its kerb edge, seen from behind the trailer it is a left-hand hinge with the handle on the right, the same hand as BD-07"}
     box: [body_x1 - end_wall_t, rear_door_y0, floor_z, end_wall_t, rear_door_w, rear_door_h]
-    mass: {basis: declared, total_kg: 21, maturity: estimate, source: "https://aussietraveller.com.au/products/caravan-dc-door-with-pleated-blind-right-hand-hinge", note: "Listed shipping mass 21 kg (report 19 R19-22), taken as an estimate"}
+    mass: {basis: declared, total_kg: 21, maturity: estimate, source: "https://aussietraveller.com.au/products/caravan-dc-door-with-pleated-blind-left-hand-hinge", note: "Listed shipping mass 21 kg (report 19 R19-22), taken as an estimate"}
     note: Opens outward (VSB1 13.2.1) straight into the wet room (H4). Hinged on its kerb-side edge so it swings away from the outdoor unit's cradle on the road half. A door stay at about 150 degrees keeps it off the extract fan's hood.
   - id: BD-16
     name: Fold-out steps, Torklift GlowStep Revolution Uprising, the 24 in five-step A9105 with landing gear, one in each doorway
@@ -1486,11 +1487,12 @@ items:
     note: The whole floor drains (H4). The shower zone feeds the DauerShower through its own drain, the rest of the floor drains through a floor waste with a membrane trap to the grey tank. Fill test to the lip for 24 h before fit-out.
   - id: WR-02
     name: Sand grate at the rear door, stainless linear grate about 600 x 100 mm over a lift-out sand basket
-    model: {name: sand_grate, front: "-x", box: [in_x1 - 100, rear_door_y0 + 12, floor_z + 15, 100, 600, 15]}
+    model: {name: sand_grate, front: "-x", box: [in_x1 - 135 - 100, rear_door_y0 + 12, floor_z + 15, 100, 600, 15]}
     system: wet_room
     price: {aud: 150, basis: estimate, date: 2026-11-20}
-    point: [in_x1 - 50, rear_door_y0 + rear_door_w / 2, floor_z + 15]
+    point: [in_x1 - 135 - 50, rear_door_y0 + rear_door_w / 2, floor_z + 15]
     mass: {basis: declared, total_kg: 2, maturity: estimate, source: "Report 19 R19-25 (est.)"}
+    note: "It starts 135 mm in from the rear wall, inboard of the rear step's mount, which reaches 132 mm in from the wall (BD-16), so the grate lifts out with the step in place"
   - id: WR-05
     name: Outdoor rinse, Watermarked External Shower Box, hot and cold, on the rear wall beside the rear door's handle side
     system: wet_room
@@ -1640,17 +1642,18 @@ items:
     keep_clear: true
     box: [bed_x1, -340, floor_z, rear_x0 - 225 - bed_x1, 905, interior_h]
   - id: LA-K5
-    name: Wet room walk band from the rear door to the inner door, 620 mm wide
+    name: Wet room walk band from the rear door to the inner door, 620 mm wide, ending at the stowed step's zone in travel
     system: wet_room
     zone: inside
     keep_clear: true
-    box: [wet_x0, -300, floor_z, in_x1 - wet_x0, 620, interior_h]
+    box: [wet_x0, -300, floor_z, in_x1 - wet_x0 - (1 - step_state) * rear_step_keep, 620, interior_h]
   - id: LA-K6
-    name: Zone inside the rear door for the stowed step
+    name: Zone inside the rear door for the stowed step, in travel
     system: wet_room
     zone: inside
     keep_clear: true
-    box: [in_x1 - 250, rear_door_y0, floor_z, 250, rear_door_w, interior_h]
+    when: 1 - step_state
+    box: [in_x1 - rear_step_keep, rear_door_y0, floor_z, rear_step_keep, rear_door_w, interior_h]
 
   # ================================================================ payload carried in the body (150 kg with the drawbar shelf's 20 kg, PL-03A)
   - id: PL-01

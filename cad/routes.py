@@ -680,7 +680,19 @@ def resolve(lay=None, V: dict | None = None, blocks: list | None = None) -> dict
         least.update(grow)
     ways = {w: dict(what=_way_what(data["ways"][w]), runs=ids, pitch_mm=pitch[w], bundle=w in bundles) for w, ids in members.items()}
     return dict(runs=runs, data=data, kinds=K, V=V, blocks=blocks, glands=glands, fixtures=fixtures, svc=svc, ns=ns, bars=bars,
-                ways=ways)
+                ways=ways, keep_camp=camp_keep(lay))
+
+
+def camp_keep(lay) -> list:
+    """The keep-clear boxes that differ at camp (step_state 1), where the steps are out and the walk band LA-K5 runs to
+    the rear wall, so SVC-01 reads the spaces in both states. The runs stand where they are in either state."""
+    if lay is None or not hasattr(lay, "td") or lay.V.get("step_state", 0):
+        return []
+    from .trailer import Layout
+    camp = Layout(lay.td, lay.prj, {**lay.overrides, "step_state": 1})
+    travel = {b.iid: b.box for b in lay.blocks if b.keep_clear}
+    return [dict(iid=f"{b.iid} at camp", id=b.id, name=f"{b.name}, at camp", system=b.system, box=b.box, hollow=False, keep_clear=True)
+            for b in camp.blocks if b.keep_clear and b.box is not None and travel.get(b.iid) != b.box]
 
 
 def _rating_sizes(res: dict, K: dict) -> dict:
@@ -1187,9 +1199,10 @@ def loop_gaps(res: dict, steps: int = 12) -> list[dict]:
 def keep_clear_boxes(res: dict) -> list:
     """The layout's keep-clear boxes (aisles, landings, the chair space) as SVC-01 tests them: from their own floor to
     their own top, but no higher than the ceiling's services zone, where the cables run in the ceiling's covers over
-    the aisles (data/routes.yaml rules.keep_clear)."""
+    the aisles (data/routes.yaml rules.keep_clear). Those that differ at camp are read in both states (camp_keep)."""
     top = res["V"]["ceiling_z"] - res["data"]["rules"]["keep_clear"]["overhead_mm"]
-    return [(b, (*b["box"][:5], min(b["box"][5], top))) for b in res["blocks"] if b.get("keep_clear") and b.get("box")]
+    return [(b, (*b["box"][:5], min(b["box"][5], top))) for b in res["blocks"] + res.get("keep_camp", [])
+            if b.get("keep_clear") and b.get("box")]
 
 
 def bends(res: dict) -> dict:

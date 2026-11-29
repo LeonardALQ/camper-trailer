@@ -179,6 +179,7 @@ class TrailerCheck(Strict):
     when: str | None = None               # an expression over the trailer parameters: checked only when it is not 0
     body: dict[str, Any] | None = None    # body_* checks (cad/body.py): what is checked
     state: dict[str, Any] | None = None   # fit: trailer parameters to override for this check (the bed lowered, bed_state 1)
+    states: list[dict[str, Any]] = []     # fit: further states the same check reads, each over `state` (the steps out at camp)
     severity: Literal["fail", "report"]
     why: str
 

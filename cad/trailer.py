@@ -1987,6 +1987,15 @@ class Trailer:
                                ok=abs(d) <= c.tolerance, governing=f"model {model:.0f} kg", detail=f"scale {m:.0f} kg, model {model:.0f} kg ({100 * d:+.1f} %)")
             elif c.type == "fit":
                 f = (self.layout(**{**lay.overrides, **c.state}) if c.state else lay).fit(c.zone)
+                f["keep_clear"] = f"{f['keep_clear']}{' in travel' if c.states else ''}"
+                for s in c.states:                       # the same zone in a further state, the steps out at camp
+                    g = self.layout(**{**lay.overrides, **(c.state or {}), **s}).fit(c.zone)
+                    said = "at camp" if s.get("step_state") else ", ".join(f"{k} {v}" for k, v in s.items())
+                    f["problems"] += [f"{p} {said}" for p in g["problems"]]
+                    if g["smallest_gap_mm"] is not None and (f["smallest_gap_mm"] is None or g["smallest_gap_mm"] < f["smallest_gap_mm"]):
+                        f["smallest_gap_mm"], f["governing"] = g["smallest_gap_mm"], f"{g['governing']} {said}"
+                    f["ok"] = f["ok"] and g["ok"]
+                    f["keep_clear"] += f" and {g['keep_clear']} {said}"
                 row.update(limit="inside the zone, no overlap", measured=f["smallest_gap_mm"], unit="mm", margin=f["smallest_gap_mm"],
                            ok=f["ok"], governing=f["governing"], problems=f["problems"],
                            detail=("all fit" if f["ok"] else ". ".join(f["problems"][:4])) + f", {f['items']} items, {f['keep_clear']} keep-clear spaces",
