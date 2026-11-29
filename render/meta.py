@@ -27,6 +27,7 @@ meta = {
     "seconds_per_frame": render["seconds_per_frame"],
     "render_minutes": render["render_minutes"],
     "clearance": render["clearance"],
+    "model": render.get("model"),
     "encode": {"codec": "H.264 (libx264), two passes", "pix_fmt": "yuv420p", "faststart": True,
                "kbps": int(os.environ.get("KBPS", "3400"))},
 }
