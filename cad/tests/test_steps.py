@@ -120,7 +120,27 @@ def test_the_checks_still_read_the_doors_as_before():
         pytest.skip("no trailer build")
     rows = {c["id"]: c for c in json.loads(rep.read_text())["checks"]}
     assert rows["BDY-27"]["ok"], rows["BDY-27"]["detail"]
-    assert "BDY-28" in rows
+    assert rows["BDY-28"]["ok"], rows["BDY-28"]["detail"]
+
+
+def test_the_rear_steps_zone_is_kept_in_travel_only_and_the_grate_clears_its_mount():
+    """LA-K6 keeps the stowed rear step's 330 mm inside the rear door in travel, where the walk band LA-K5 ends. At camp
+    the step is out, K6 is not kept and K5 runs to the rear wall. The sand grate WR-02 starts inboard of the step's
+    mount, so it lifts out with the step in place."""
+    from cad.trailer_model import model_specs
+    day, camp = layouts()
+    V = day.V
+    k5, k6 = day.find("LA-K5").box, day.find("LA-K6").box
+    assert k6[3] == V["in_x1"] and k6[3] - k6[0] == V["rear_step_keep"], k6
+    assert k5[3] == k6[0], (k5, k6)
+    assert not any(b.id == "LA-K6" for b in camp.blocks), "LA-K6 is kept at camp"
+    assert camp.find("LA-K5").box[3] == V["in_x1"], camp.find("LA-K5").box
+    for state in (0, 1):
+        mount = _bb([k for k in steps(state)["rear"][1] if k.label.startswith("mount")])
+        lay = layouts()[state]
+        g = next(b for b in lay.blocks if b.id == "WR-02")
+        grate = _bb([k for p, bx in PR.placements(model_specs(lay)["WR-02"], g, lay) for k in PR.pieces(p, bx, lay.V, g)])
+        assert grate[3] <= mount[0] + TOL, f"step_state {state}: the grate reaches X {grate[3]:.0f}, the mount starts at {mount[0]:.0f}"
 
 
 def _glb_names(path) -> set:
