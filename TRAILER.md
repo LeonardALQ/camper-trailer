@@ -106,7 +106,7 @@ All electric, with no LPG (H5). The road-side tower holds the Truma Combi D 6 E,
 
 ## Wet room and rear door
 
-The rear door D2, hinged on its kerb edge, opens straight into a 1,000 mm deep wet room across the full width (H4). An outdoor shower box beside the door rinses off sand and mud first, and a grate with a sand basket sits just inside. A folding step stows upright in each doorway.
+The rear door D2, hinged on its kerb edge, opens straight into a 1,000 mm deep wet room across the full width (H4). An outdoor shower box beside the door rinses off sand and mud first, and a grate with a sand basket sits just inboard of the rear step's mount, so it lifts out with the step in place. Each doorway holds a Torklift Uprising five-step, the A9105 (BD-16, BDY-27). In travel it stows upright inside the closed door, the rear one in the 330 mm the walk band gives up in travel (LA-K6, BDY-28). At camp it folds out to the ground on its landing gear.
 
 - Floor: one moulded GRP tray with 100 mm upstands and lips at both doors, falling 1:60 to its drains. The walls are the body's gelcoat skins, so the room can be hosed down.
 - Shower: a DauerShower 2.0 cleans and reheats the same 5 L, so two 20 min showers use about 10 L and 1.3 kWh. Its switching unit sits in an insulated well 120 mm below the shower floor (H4a).

@@ -789,8 +789,8 @@ def ct010(prj, model, bom, checks, reg, dwg):
     y = S.table(sh, 230, y - 7, [("BED", 24), ("UNDERSIDE", 20), ("MATTRESS TOP", 24), ("CLEAR", 46), ("NOTE", 66)], rows, size=1.38,
                 row_h=3.1, title=f"BED POSITIONS ABOVE THE FLOOR, mm ({chk['BED-01']['status']}, BED-01, H1)")
     d1, d2 = day.find("BD-07").box, day.find("BD-15").box
-    rows = [["D1 entry", f"{d1[3] - d1[0]:.0f}", "Kerb wall, hinged on its front edge, opens outward", "Fold-out step BD-16"],
-            ["D2 rear", f"{d2[4] - d2[1]:.0f}", "Rear wall, hinged on its kerb edge, opens outward", "Step BD-16, stows in K6"],
+    rows = [["D1 entry", f"{d1[3] - d1[0]:.0f}", "Kerb wall, hinged on its front edge, opens outward", "Five-step BD-16, stows in K1"],
+            ["D2 rear", f"{d2[4] - d2[1]:.0f}", "Rear wall, hinged on its kerb edge, opens outward", "Five-step BD-16, stows in K6"],
             ["Inner", "620", "Partition, opens into the wet room's walk band (hinge side to confirm)", "About 560 clear"],
             ["S1", "450", "Cassette service door, kerb wall, from outside", "Gasket, two latches"]]
     y = S.table(sh, 230, y - 7, [("DOOR", 20), ("LEAF", 12), ("WHERE AND HOW IT OPENS", 104), ("NOTE", 44)], rows, size=1.38, row_h=3.1,
@@ -799,7 +799,7 @@ def ct010(prj, model, bom, checks, reg, dwg):
         "DATUM DIM-01. FRONT TO THE LEFT, ROAD SIDE UP. BOTH PLANS CUT THE 3D MODEL (trailer.step) WITH A LEVEL PLANE 1000 mm ABOVE THE "
         f"FLOOR (Z {FP['cut_z']:.0f}), THE FLOOR AT Z {fz:.0f}, AND LOOK DOWN. EACH OUTLINE IS THE MODEL'S SOLID SEEN FROM ABOVE.",
         "H1: BY DAY THE BED'S FOOTPRINT HOLDS ONLY THE DESK AND THE CHAIR SPACE (K2). THE TWO CHAIRS STOW IN A BENCH DRAWER FOR TRAVEL.",
-        "H4: THE REAR DOOR OPENS STRAIGHT INTO THE WALK BAND (K5), WITH THE STEP ZONE (K6) AND THE SAND GRATE JUST INSIDE IT.",
+        "H4: THE REAR DOOR OPENS INTO THE WALK BAND (K5). IN TRAVEL K5 GIVES UP THE STOWED STEP'S 330 mm (K6), AT CAMP IT RUNS TO THE DOOR.",
         "THE BATTERY PLINTH STANDS 125 mm OFF THE KERB WALL WITH THE WASHER AND DRYER ON IT. ITS FRONT PANEL FACES THE AISLE.",
         "ITEMS ON THE PARTITION: THE BOARD AT THE KERB END, THE INVERTER AND THE SPLIT'S INDOOR UNIT AT THE ROAD END.",
     ], size=1.4, width_chars=150)

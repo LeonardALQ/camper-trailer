@@ -1,6 +1,6 @@
 # Body: design (planning level)
 
-Status: proposal, revision C of 21 Nov 2026, updated 22 Nov 2026 for the fit-out's supports (H27), BD-11's routed runs (H28) and the floor round its cut-outs (BDY-26), and 23 Nov 2026 for the 4,000 kg plate (H2 as amended): the mounts and the twist at the plate's masses and the walls' strength wind at 42 m/s, and 25 Nov 2026 for the strength wind worked out from STB-04's overturning speed, 42.4 m/s at the masses then, 42.5 m/s with the fresh tanks on their bearers and 42.4 m/s again with the XT hinge crossmembers RHS 150 x 100 x 6 and 370 L of water (26 Nov 2026), whose stiffer frame also takes more of the twist, and 42.5 m/s with the 375 L those tanks hold, and again with the grey tank on its bearers and 370 L, and 42.7 m/s with the XT hinge crossmembers of two RHS 150 x 50 x 6 seam welded (27 Nov 2026), and the mounts at the masses with the lift bed's support rails and 375 L of water (28 Nov 2026). DRAFT, not for construction until the engineer reviews it. This is the body's design basis as report 02 asks: the panels, the load cases with their criteria and sources, the joints, the mounting, the twist sharing, the roof, the openings, the results and what the engineer must check. It starts from research report 12 and changes it only where a check failed or the layout asks for it. The data is `data/body/body.yaml`, the checks `cad/body.py`, the solids `cad/body_model.py`, and the mass lines are in `data/assemblies/trailer.yaml`. Drawings CT-201 (shell), CT-202 (joints), CT-203 (insert map) and CT-301 (body to chassis) show it.
+Status: proposal, revision C of 21 Nov 2026, updated 22 Nov 2026 for the fit-out's supports (H27), BD-11's routed runs (H28) and the floor round its cut-outs (BDY-26), and 23 Nov 2026 for the 4,000 kg plate (H2 as amended): the mounts and the twist at the plate's masses and the walls' strength wind at 42 m/s, and 25 Nov 2026 for the strength wind worked out from STB-04's overturning speed, 42.4 m/s at the masses then, 42.5 m/s with the fresh tanks on their bearers and 42.4 m/s again with the XT hinge crossmembers RHS 150 x 100 x 6 and 370 L of water (26 Nov 2026), whose stiffer frame also takes more of the twist, and 42.5 m/s with the 375 L those tanks hold, and again with the grey tank on its bearers and 370 L, and 42.7 m/s with the XT hinge crossmembers of two RHS 150 x 50 x 6 seam welded (27 Nov 2026), and the mounts at the masses with the lift bed's support rails and 375 L of water (28 Nov 2026), and 29 Nov 2026 for the doors as Aussie Traveller builds them and a Torklift five-step at each (BDY-27, BDY-28). DRAFT, not for construction until the engineer reviews it. This is the body's design basis as report 02 asks: the panels, the load cases with their criteria and sources, the joints, the mounting, the twist sharing, the roof, the openings, the results and what the engineer must check. It starts from research report 12 and changes it only where a check failed or the layout asks for it. The data is `data/body/body.yaml`, the checks `cad/body.py`, the solids `cad/body_model.py`, and the mass lines are in `data/assemblies/trailer.yaml`. Drawings CT-201 (shell), CT-202 (joints), CT-203 (insert map) and CT-301 (body to chassis) show it.
 
 ## What changed in revision C, 21 Nov 2026
 
@@ -124,6 +124,8 @@ The roof is one 40 mm sandwich panel, 10.6 m², bonded into the roof-to-wall joi
 - Front wall: fans C and D low beside the desk.
 - Rear wall: the rear door D2, the rinse box, the relief valve and the wet room extract.
 
+Both doors are Aussie Traveller's DC 1,750 x 622 with no vent, part 71917500622080, hinged on the left as seen from outside: D1 on its front edge and D2 on its kerb edge. Each doorway holds a Torklift GlowStep Revolution Uprising, the 24 in five-step A9105. The floor stands 925 mm above the ground, inside the five-step's 886 to 1,076 mm, where the four-step reaches only 886 mm (BDY-27). In travel each step stows upright inside its doorway behind the closed doors, 318 mm deep from the door frame and 622 mm tall. The entry door's stands in its landing (LA-K1). The rear door's stands on the wet room tray behind its 5 mm lip and reaches 322 mm in, inside the 330 mm LA-K6 keeps for it, which the walk band LA-K5 gives up in travel only (BDY-28). At camp the steps fold out to the ground on their landing gear and only their mounts stay inside the doorways, the rear one 132 mm in, in front of the sand grate, which starts 135 mm in from the rear wall.
+
 Glands of 60 mm or less are not openings. G2's 310 x 120 mm box of inlets is larger, so it counts as one. Where an opening crosses a chassis station, its outrigger-tip mount moves inboard of the frame and the floor joiner runs unbroken.
 
 ## The floor's cut-outs
@@ -141,7 +143,7 @@ BDY-26 checks the floor round each one with BDY-03's foot standing beside it and
 | BD-03 | Side walls, less their openings, with inserts | 96.1 kg | Calculated | 103.7 kg |
 | BD-04 | Front and rear walls, less their openings | 52.8 kg | Calculated | 56.7 kg |
 | BD-07, BD-15 | Entry and rear doors, Aussie Traveller DC with pleated blinds | 42.0 kg | Listing, carried as an estimate | 50.4 kg |
-| BD-16 | Two fold-out steps | 30.0 kg | Estimate | 36.0 kg |
+| BD-16 | Two Torklift Uprising five-steps, A9105 | 30.0 kg | Estimate | 36.0 kg |
 | BD-08 | Joiners and their foam covers, adhesive, sealant, 32 mount bolts and spreaders | 75.8 kg | Estimate | 91.0 kg |
 | WN-01 to WN-05 | Four S4 windows and two blackout covers | 28.5 kg | Maker, covers estimated | 28.7 kg |
 | BD-14, BD-18 to BD-20 | Rounded front edges, the road wall's stiffener, the entry door's two jamb members | 19.5 kg | Estimate, calculated | 21.6 kg |
@@ -174,6 +176,8 @@ The solar panels are in the roof group, the wet room tray in the wet room group,
 | BDY-22 | Inside surface over the wall members, to their ends, and over the joiners on the cold night, at Rsi 0.25 | 10.2 °C against 10 °C | |
 | BDY-24 | Side walls as plates with their openings, in region B's 25-year wind | 18.9 mm of 20.0 mm | |
 | BDY-25 | Side walls as plates with their openings, in the ultimate wind | Core shear 0.091 MPa of 0.125 MPa, worst member 42 MPa | 0.73 |
+| BDY-27 | Fold-out steps from the floor to the ground | The floor 925 mm up, inside the five-step's 886 to 1,076 mm | |
+| BDY-28 | Stowed steps inside the space kept for them, and their mounts at camp | 322 mm of 330 mm at the rear door, the mount 132 mm in at camp, in front of the grate at 135 mm | |
 | FIT-07 | Wall members clear of every opening, gland, insert strip and each other, bays within 1,067 mm | 25 mm against 25 mm | |
 | BDY-23 | Awning legs at a 10 degree fall on level ground (reported) | 155 mm of reach left (est.) | |
 

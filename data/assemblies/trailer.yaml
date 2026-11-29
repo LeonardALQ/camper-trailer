@@ -1642,7 +1642,7 @@ items:
     keep_clear: true
     box: [bed_x1, -340, floor_z, rear_x0 - 225 - bed_x1, 905, interior_h]
   - id: LA-K5
-    name: Wet room walk band from the rear door to the inner door, 620 mm wide, ending at the stowed step's zone in travel
+    name: Wet room walk band from the rear door to the inner door, 620 mm wide
     system: wet_room
     zone: inside
     keep_clear: true
