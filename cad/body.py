@@ -1251,7 +1251,8 @@ class Body:
         g = next(x for x in camp.blocks if x.id == "WR-02")
         gp, gbx = PR.placements(model_specs(camp)["WR-02"], g, camp)[0]
         grate = V["in_x1"] - Compound(children=PR.pieces(gp, gbx, V, g)).bounding_box().max.X
-        room = {"entry": self.lay.find("LA-K1").box[4] - self.lay.find("LA-K1").box[1], "rear": grate}
+        k1 = lay.find("LA-K1").box
+        room = {"entry": k1[4] - k1[1], "rear": grate}
         return dict(camp_mm=inner, camp_room_mm=room, grate_mm=grate,
                     camp_ok=all(inner[d] <= room[d] + 1.0 for d in inner))
 
@@ -1422,7 +1423,7 @@ def check_row(c, res: dict) -> dict:
         s = res["steps"]
         d, z = s["stowed_mm"], s["zones_mm"]
         worst = max(d, key=lambda k: d[k] - z[k])
-        c, cr = s["camp_mm"], s["camp_room_mm"]
+        cm, cr = s["camp_mm"], s["camp_room_mm"]
         return dict(limit="within the space kept inside each door", measured=round(d[worst], 0), unit="mm",
                     margin=round(z[worst] - d[worst], 0), ok=s["stowed_ok"] and s["camp_ok"],
                     governing=f"the {worst} door's step {d[worst]:,.0f} mm in from the wall against {z[worst]:,.0f} mm ({s['zones'][worst]})",
@@ -1434,9 +1435,9 @@ def check_row(c, res: dict) -> dict:
                             + (f", so in travel it stands {d['rear'] - z['rear']:,.0f} mm into the wet room's walk band (LA-K5)"
                                if d["rear"] > z["rear"] + 1 else ", where the walk band (LA-K5) ends in travel")
                             + f". At camp the steps are out and the walk band runs to the rear wall. Only each step's mount stays inside "
-                            f"its doorway: the rear door's reaches {c['rear']:,.0f} mm in from the rear wall, in front of the sand grate "
+                            f"its doorway: the rear door's reaches {cm['rear']:,.0f} mm in from the rear wall, in front of the sand grate "
                             f"(WR-02) from {cr['rear']:,.0f} mm, so the grate lifts out with the step in place, and the entry door's "
-                            f"{c['entry']:,.0f} mm within the landing"))
+                            f"{cm['entry']:,.0f} mm within the landing"))
     if c.type == "body_steps":
         s = res["steps"]
         return dict(limit=f"{s['five'][0]:,.0f} to {s['five'][1]:,.0f} mm", measured=round(s["threshold_mm"], 0), unit="mm",
