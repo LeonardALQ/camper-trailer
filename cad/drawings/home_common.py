@@ -11,6 +11,7 @@ import math
 
 import yaml
 
+from ..body_model import DOOR_HINGES
 from ..build import BUILD, git_hash
 from ..partsdb import ROOT
 from ..trailer import Trailer
@@ -292,7 +293,7 @@ def block_box(b):
 
 
 # ------------------------------------------------------------------ the body's inside in plan
-DOORS = {"BD-07": "hinge_front", "BD-15": "hinge_kerb"}
+DOORS = {line: {"x": "hinge_front", "y": "hinge_kerb"}[edge] for line, edge in DOOR_HINGES.items()}   # as the 3D model hinges them
 
 
 def body_plan(sh, pr, lay, res, cut=1000.0, show=None, labels=True, size=1.35, keep=True, openings=True, swings=True,
