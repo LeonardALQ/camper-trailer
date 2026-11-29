@@ -87,8 +87,10 @@ def cmd_trailer():
     t1 = time.time()
     lay = tr.layout(**rep["solved"]["overrides"])
     write_outputs(TrailerModel(lay, body=True), out)
-    from .trailer_model import write_body_outputs
-    write_body_outputs(lay, out, night=tr.layout(**{**rep["solved"]["overrides"], "bed_state": 1}))
+    from .trailer_model import write_body_outputs, write_camp
+    camp = tr.layout(**{**rep["solved"]["overrides"], "step_state": 1})    # the steps out at camp
+    write_body_outputs(lay, out, night=tr.layout(**{**rep["solved"]["overrides"], "bed_state": 1}), camp=camp)
+    write_camp(camp, out)
     from .floorplan import write_plans    # the floor plan, bed up and bed down, cut from the model (H28)
     write_plans(lay, tr.layout(**{**rep["solved"]["overrides"], "bed_state": 1}), body, BUILD / "floorplan")
     from .partsmeta import trailer_lookup, write as write_parts

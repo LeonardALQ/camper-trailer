@@ -1203,12 +1203,38 @@ class Body:
                         probs.append(f"{a['id']} and {b['id']} on the {wall} wall are {gap:.0f} mm apart")
         return dict(ok=not probs, problems=probs, margin_mm=worst, count=len(ops))
 
+    def steps(self) -> dict:
+        """BDY-27: the fold-out steps BD-16 from the threshold, the floor at design ride height, to the ground, and how
+        deep each stows inside its doorway against the space kept for it (LA-K1 at the entry door, LA-K6 at the rear)."""
+        from build123d import Compound
+        from .model import products as PR
+        from .model.products.steps import reach
+        from .trailer_model import model_specs
+        lay = self.lay
+        V = lay.V
+        r = reach(V["floor_z"])
+        k1, k6 = lay.find("LA-K1").box, lay.find("LA-K6").box
+        r["zones_mm"] = {"entry": k1[4] - k1[1], "rear": k6[3] - k6[0]}
+        r["zones"] = {"entry": "LA-K1", "rear": "LA-K6"}
+        r["rear_lip_mm"] = 5.0           # the wet room tray's lip at the rear door, inside the door frame (WR-01)
+        # how far each stowed step reaches in from its wall's inner face, read off the model in travel (step_state 0)
+        spec = model_specs(lay)["BD-16"]
+        deep = {}
+        for b in (x for x in lay.blocks if x.id == "BD-16"):
+            for p, bx in PR.placements(spec, b, lay):
+                bb = Compound(children=PR.pieces(p, bx, V, b)).bounding_box()
+                deep["entry" if p["front"] == "-y" else "rear"] = (bb.max.Y + V["half_in"] if p["front"] == "-y"
+                                                                   else V["in_x1"] - bb.min.X)
+        r["stowed_mm"] = deep
+        r["stowed_ok"] = all(deep[d] <= r["zones_mm"][d] + 1.0 for d in deep)
+        return r
+
     # ------------------------------------------------------------------ everything, for the build and the checks
     def results(self) -> dict:
         panels = self.panel_checks()
         return dict(panels=panels, deflections=self.deflections(), roof=self.roof(), inserts=self.inserts(), cradle=self.cradle(),
                     thermal=self.cold_bridge(), awning=self.awning(), members=self.members_clear(), plates=self.plate_checks(),
-                    openings=self.openings(), openings_check=self.openings_check(),
+                    openings=self.openings(), openings_check=self.openings_check(), steps=self.steps(),
                     twist=self.tw, gj=self.box_gj(True),
                     joints=self.joints(), end_wall=self.end_wall(), mounts=self.mounts(),
                     mounted=self.mounted, panel_data={k: dict(name=p.name, D_knm2_per_m=p.D / 1e6, S_kn_per_m=p.S,
@@ -1366,6 +1392,30 @@ def check_row(c, res: dict) -> dict:
                             f"{fb['bolt_n'] / 1000:.1f} kN, plate {fb['plate_n'] / 1000:.1f} kN, weld {fb['weld_n'] / 1000:.1f} kN, floor pull-through "
                             f"{fb['pull_through_n'] / 1000:.1f} kN, governing {fb['governing'].replace('_', ' ')} at {fb['util']:.2f}. "
                             + " ".join(f"{k}: {v['note']}." for k, v in m["cases"].items())))
+    if c.type == "body_steps" and item == "stowed":
+        s = res["steps"]
+        d, z = s["stowed_mm"], s["zones_mm"]
+        worst = max(d, key=lambda k: d[k] - z[k])
+        return dict(limit="within the space kept inside each door", measured=round(d[worst], 0), unit="mm",
+                    margin=round(z[worst] - d[worst], 0), ok=s["stowed_ok"],
+                    governing=f"the {worst} door's step {d[worst]:,.0f} mm in from the wall against {z[worst]:,.0f} mm ({s['zones'][worst]})",
+                    detail=(f"Torklift stows the Uprising upright inside the doorway, {s['stow_mm']:.0f} mm deep from the door frame and "
+                            f"{s['stow_h_mm']:.0f} mm tall. The entry door's step reaches {d['entry']:,.0f} mm in from the kerb wall within "
+                            f"the {z['entry']:,.0f} mm landing (LA-K1). The rear door's stands on the wet room tray behind its "
+                            f"{s['rear_lip_mm']:.0f} mm lip and reaches {d['rear']:,.0f} mm in from the rear wall against the "
+                            f"{z['rear']:,.0f} mm kept for it (LA-K6)"
+                            + (f", so in travel it stands {d['rear'] - z['rear']:,.0f} mm into the wet room's walk band (LA-K5)"
+                               if d["rear"] > z["rear"] + 1 else "")))
+    if c.type == "body_steps":
+        s = res["steps"]
+        return dict(limit=f"{s['five'][0]:,.0f} to {s['five'][1]:,.0f} mm", measured=round(s["threshold_mm"], 0), unit="mm",
+                    margin=round(s["margin_mm"], 0), ok=s["five_reach"],
+                    governing=f"the threshold {s['threshold_mm']:,.0f} mm above the ground, {s['margin_mm']:,.0f} mm inside the five-step's reach",
+                    detail=(f"Torklift's five-step Uprising reaches a threshold {s['five'][0]:,.0f} to {s['five'][1]:,.0f} mm above the ground "
+                            f"and the four-step {s['four'][0]:,.0f} to {s['four'][1]:,.0f} mm, so four steps "
+                            f"{'reach' if s['four_reach'] else 'do not reach'} the floor's {s['threshold_mm']:,.0f} mm. Out, the five treads "
+                            f"step down {s['rise_mm']:.1f} mm each to the bottom one {s['bottom_tread_mm']:,.0f} mm up (est.), "
+                            f"{s['out_mm']:,.0f} mm out from the wall, on the landing gear's feet on the ground"))
     if c.type == "body_openings":
         o = res["openings_check"]
         return dict(limit=">= 300 mm between, 150 mm to an edge", measured=round(o["margin_mm"], 0), unit="mm", margin=round(o["margin_mm"], 0),

@@ -116,6 +116,10 @@ trailer:
     to: ["BD-03*", "BD-04*"]
     how: let in
     why: "Each window, door, service door, vent, cowl, rinse box and inlet is let into its cut-out and screwed through its frame (the makers' guides)"
+  - lines: [BD-16]
+    to: [BD-07, BD-15, WR-01]
+    how: bolted
+    why: "Each step's mount bolts to its door frame (Torklift: it installs to the door frame, not the flooring), at the rear door through the wet room tray's lip"
   - lines: [BD-13]
     to: ["BD-03*", BD-02, BD-08]
     how: bolted

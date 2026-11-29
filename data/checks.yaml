@@ -793,6 +793,10 @@ trailer_checks:
      why: "Report 12 section 4. Lindapter's safe working loads, and a yield-line check of the 3 mm C450 face under the sleeve. The M12 nut-plate fallback is used where the HB10 does not pass"}
   - {id: BDY-18, title: "Openings keep 300 mm of full wall between them and 150 mm to a panel edge", type: body_openings, severity: fail,
      why: "Report 12 section 5's layout rules for the sandwich walls, and no opening within 300 mm of the rear corners"}
+  - {id: BDY-27, title: "Fold-out steps reach the ground from the floor at design ride height", type: body_steps, body: {item: reach}, severity: fail,
+     why: "Torklift's table gives the threshold, from the ground to the bottom of the door's threshold, that each GlowStep Revolution Uprising reaches. BD-16 takes the five-step model where four steps do not reach the floor"}
+  - {id: BDY-28, title: "Stowed steps within the space kept for them inside their doors", type: body_steps, body: {item: stowed}, severity: fail,
+     why: "Each step stows upright inside its doorway (BD-16), in the entry landing (LA-K1) and in the 250 mm kept inside the rear door (LA-K6). A solid past them stands in a keep-clear space, the wet room's walk band at the rear door"}
   - {id: BDY-19, title: "Roof-to-wall joint holds the fixed roof in a 40 m/s uplift", type: body_roof, severity: fail,
      why: "Report 12 section 3's uplift at 110 km/h into a 36 km/h headwind, on the bonded joiner round the roof edge with half the bond's tensile strength allowed"}
   - {id: BDY-20, title: "Rear wall as the box's rear diaphragm under the body's share of LC5a and LC5b", type: body_end_wall, severity: fail,

@@ -355,28 +355,46 @@ def fitout_parts(lay: Layout) -> list:
     return [s for b in lay.blocks if _inside(lay, b) and (s := part_shape(b, lay)) is not None]
 
 
-def body_models(lay: Layout, night: Layout | None = None) -> dict:
-    """The Body page's three models, by file name: the body with its fixed roof, and the body with the fit-out, bed up
-    and, with `night`, bed down. Each is root > group > part, the tree the viewer files and the support check read."""
+STEPS = "BD-16"         # the fold-out steps stand on the floor and the wet room tray, so the Body page shows them with the fit-out
+
+
+def step_parts(lay: Layout) -> list:
+    """The fold-out steps in the layout's step_state: stowed inside their doors, or folded out to the ground."""
+    return [s for b in lay.blocks if b.id == STEPS and (s := part_shape(b, lay)) is not None]
+
+
+def body_models(lay: Layout, night: Layout | None = None, camp: Layout | None = None) -> dict:
+    """The Body page's three models, by file name: the body with its fixed roof, and the body with the fit-out and the
+    stowed steps, bed up and, with `night`, bed down. With `camp`, the day model at camp too, the doors open and the
+    steps folded out (step_state 1). Each is root > group > part, the tree the viewer files and the support check read."""
     kids = [k for k in body_parts(lay) if not k.label.startswith(CHASSIS_HUNG)]
     roof = [part_shape(b, lay, COLOURS["roof"]) for b in lay.blocks if b.system == "roof" and b.box is not None]
     out = {"body": Compound(label="ASM-BD Body, fixed roof",
                             children=[Compound(label="Body", children=kids), Compound(label="Solar panels", children=roof)])}
-    for name, ly, title in (("body-inside", lay, "bed up"), ("body-inside-night", night, "bed down")):
+    for name, ly, title in (("body-inside", lay, "bed up"), ("body-inside-night", night, "bed down"), ("body-inside-camp", camp, "at camp")):
         if ly is None:
             continue
+        shell = kids if ly is not camp else [k for k in body_parts(ly) if not k.label.startswith(CHASSIS_HUNG)]
         out[name] = Compound(label=f"ASM-BD Body with the fit-out, {title}",
-                             children=[Compound(label="Body", children=[copy.copy(k) for k in kids]),
-                                       Compound(label="Fit-out", children=fitout_parts(ly))])
+                             children=[Compound(label="Body", children=[copy.copy(k) for k in shell]),
+                                       Compound(label="Fit-out", children=fitout_parts(ly) + step_parts(ly))])
     return out
 
 
-def write_body_outputs(lay: Layout, out: Path, night: Layout | None = None):
+def write_camp(camp: Layout, out: Path):
+    """The whole trailer at camp (step_state 1) as build/trailer/trailer-camp.glb beside trailer.glb, its doors open
+    over the steps folded out to the ground, everything else as in travel, so the walkthrough can climb the steps."""
+    comp = TrailerModel(camp, body=True).compound()
+    export_gltf(comp, str(out / "trailer-camp.glb"), binary=True, linear_deflection=0.8, angular_deflection=0.5)
+
+
+def write_body_outputs(lay: Layout, out: Path, night: Layout | None = None, camp: Layout | None = None):
     """The body on its own with its fixed roof, and the body with the bed and the living area fitted, for the Body page
     (BODY.md), and the body's STEP file. `night` is the same layout with the bed lowered (bed_state 1): it gives
-    body-inside-night.viewer.json beside the day model (H1)."""
+    body-inside-night.viewer.json beside the day model (H1). `camp` gives body-inside-camp.viewer.json, the day model
+    with the steps out, which the site does not show."""
     from .export import _viewer_js
-    for name, comp in body_models(lay, night).items():
+    for name, comp in body_models(lay, night, camp).items():
         js = _viewer_js("ASM-BD", comp, **VIEWER_MESH)
         (out / f"{name}.viewer.json").write_text(js[js.index("{"): js.rindex("}") + 1])
         if name == "body":
