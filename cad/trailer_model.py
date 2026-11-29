@@ -355,7 +355,7 @@ def fitout_parts(lay: Layout) -> list:
     return [s for b in lay.blocks if _inside(lay, b) and (s := part_shape(b, lay)) is not None]
 
 
-STEPS = "BD-16"         # the fold-out steps: they stand on the floor and the wet room tray, so they show with the fit-out
+STEPS = "BD-16"         # the fold-out steps stand on the floor and the wet room tray, so the Body page shows them with the fit-out
 
 
 def step_parts(lay: Layout) -> list:
@@ -376,8 +376,8 @@ def body_models(lay: Layout, night: Layout | None = None, camp: Layout | None = 
             continue
         shell = kids if ly is not camp else [k for k in body_parts(ly) if not k.label.startswith(CHASSIS_HUNG)]
         out[name] = Compound(label=f"ASM-BD Body with the fit-out, {title}",
-                             children=[Compound(label="Body", children=[copy.copy(k) for k in shell] + step_parts(ly)),
-                                       Compound(label="Fit-out", children=fitout_parts(ly))])
+                             children=[Compound(label="Body", children=[copy.copy(k) for k in shell]),
+                                       Compound(label="Fit-out", children=fitout_parts(ly) + step_parts(ly))])
     return out
 
 

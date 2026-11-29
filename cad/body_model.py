@@ -3,6 +3,8 @@ the entry door, windows, vents and the mud flaps. Every solid is an envelope at 
 datum DIM-01. Revision C: the home trailer's fixed roof 2,000 mm inside, the wet room door in the rear wall and four windows."""
 from __future__ import annotations
 
+import math
+
 from build123d import Compound, Pos, Rot, Vector, fillet
 
 from .body import Body
@@ -61,13 +63,8 @@ def body_solids(lay) -> list[tuple[str, object, tuple[str, float]]]:
             return label, _window(Frame(hole, front), label), col
         if o.get("from") in ("BD-07", "BD-15"):
             fr = Frame(hole, front)
-            axis, end = DOOR_HINGES[o["from"]]
-            if axis == "x":
-                hinge_u = 0.0 if fr.uv(hole[0] if end == 0 else hole[3], (hole[1] + hole[4]) / 2)[0] < fr.W / 2 else fr.W
-            else:
-                hinge_u = 0.0 if fr.uv((hole[0] + hole[3]) / 2, hole[1] if end == 0 else hole[4])[0] < fr.W / 2 else fr.W
             deg = V.get("step_state", 0) * (V["entry_door_open_deg"] if o["from"] == "BD-07" else _rear_stay())
-            return label, _door(fr, label, hinge_u, deg, _tray_w0(lay, hole)), col
+            return label, _door(fr, label, _hinge_u(fr, hole, DOOR_HINGES[o["from"]]), deg, _tray_w0(lay, hole)), col
         if "service door" in o["name"]:
             return label, _service_door(Frame(hole, front), label), col
         return label, plain, col
@@ -104,6 +101,13 @@ def body_solids(lay) -> list[tuple[str, object, tuple[str, float]]]:
         side = "road" if s > 0 else "kerb"
         out.append((f"{iid} Mud flap, {side} side, 610 x 455 rubber", _mud_flap(lay, xf, s), ("#1c2833", 1.0)))
     return out
+
+
+def _hinge_u(fr, hole, axis: str) -> float:
+    """The door's hinge edge in its frame, 0 or W: the cut-out's edge at the least X or the least Y."""
+    mid = ((hole[0] + hole[3]) / 2, (hole[1] + hole[4]) / 2)
+    edge = (hole[0], mid[1]) if axis == "x" else (mid[0], hole[1])
+    return 0.0 if fr.uv(*edge)[0] < fr.W / 2 else fr.W
 
 
 def _rear_stay() -> float:
@@ -182,7 +186,8 @@ JAMB, FLANGE, RADIUS = 22.0, 30.0, 90.0
 LEAF_V, BLIND_V, SCREEN_V = (-3.0, 17.0), (17.0, 23.0), (23.0, 35.0)
 WINDOW = (0.50, 175.0, 100.0, 60.0)    # the window's sill as a share of the door's height, its head below the top, its
 #                                        side margins and its corner radius, in mm (est.)
-DOOR_HINGES = {"BD-07": ("x", 0), "BD-15": ("y", 0)}   # the hinge edge: the front edge (least X), the kerb edge (least Y)
+DOOR_HINGES = {"BD-07": "x", "BD-15": "y"}   # the hinge edge: the front edge (least X), the kerb edge (least Y)
+KNUCKLE_V = -5.0       # the hinges' knuckles, on the outer flange's face
 WHITE, BLACK, FRAME_C, BLIND_C, TINT = "#f4f6f6", "#1c2833", "#d5d8dc", "#7f8c8d", "#34495e"
 MOVING = ("door leaf", "tinted window", "pleated blind", "handle, outside", "handle, inside", "hinge leaf",
           "security door, frame", "security door, mesh", "security door, hinge leaf", "door catch")
@@ -212,13 +217,12 @@ def _ring(fr, band, v0, dv, w0=0.0, r=RADIUS):
 
 
 def _open(shape, fr, hinge_u, deg):
-    """Swing a piece of the leaf outward by deg about the hinge line, the outer flange's face at the hinge edge."""
+    """Swing a piece of the leaves outward by deg about the hinges' knuckles."""
     if not deg:
         return shape
-    import math
-    a = Vector(*fr.pt(hinge_u, -FLANGE / 6, 0))
-    along = Vector(*fr.pt(fr.W - hinge_u, -FLANGE / 6, 0)) - a
-    out = Vector(*fr.pt(hinge_u, -FLANGE / 6 - 1, 0)) - a
+    a = Vector(*fr.pt(hinge_u, KNUCKLE_V, 0))
+    along = Vector(*fr.pt(fr.W - hinge_u, KNUCKLE_V, 0)) - a
+    out = Vector(*fr.pt(hinge_u, KNUCKLE_V - 1, 0)) - a
     turn = along.cross(out).Z
     return Pos(a.X, a.Y, 0) * Rot(0, 0, math.copysign(deg, turn)) * Pos(-a.X, -a.Y, 0) * shape
 
@@ -252,7 +256,7 @@ def _door(fr, label, hinge_u=0.0, open_deg=0.0, ring_w0=0.0):
                   + fr.cyl_v(lu, H * 0.53 - 75, 9, LEAF_V[0] - 12, LEAF_V[0] - 6), BLACK, 1.0))
     for w in (j + 180, H / 2, H - j - 280):                # three hinges on the outside (est.)
         parts.append(("hinge", fr.box(hinge_u if hs < 0 else hinge_u - FLANGE, -9, w, FLANGE, 4, 100)
-                      + fr.cyl_w(hinge_u, -FLANGE / 6, 7, w, w + 100), BLACK, 1.0))
+                      + fr.cyl_w(hinge_u, KNUCKLE_V, 7, w, w + 100), BLACK, 1.0))
         parts.append(("hinge leaf", fr.box(min(hinge_u, hu + hs * 40), -7, w, 40 + j, 4, 100), BLACK, 1.0))
     # the security screen door, flush with the inner skin, latched to the leaf so the two open together
     sf = 32.0
