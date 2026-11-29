@@ -574,7 +574,7 @@ CHS-10 says where a hole may go and checks its fatigue, with three rules. Its ce
 | H-19 | D-14 | Kerb raiser's outer web, 2,291 | 24 x 74 slot | 120 of 350 MPa, LC6 | 43.8, 30 | 24.4, 24, nut plate | 26.2 of 81.9 MPa | meets |
 | H-20 | D-14 | Kerb raiser's inner web, 4,669 | 24 x 58 slot | 104 of 350 MPa, LC8a | 49.8, 30 | 42.5, 24 | 41.4 of 81.9 MPa | meets |
 | H-21 | B-16 | Kerb raiser's inner web, 4,840 | 28 x 66 slot | 59 of 233 MPa, LC5b | 45.8, 35 | 34.5, 28, airbag bracket | 49.2 of 81.9 MPa | meets |
-| H-22 | B-18 | Kerb raiser's inner web, 4,952 | 14 x 31 slot | 102 of 350 MPa, LC8a | 22.8, 17.5 | 66.6, 28, H-18 | 67.8 of 81.9 MPa | meets |
+| H-22 | B-18 | Kerb raiser's inner web, 4,952 | 14 x 31 slot | 103 of 350 MPa, LC8a | 22.8, 17.5 | 66.6, 28, H-18 | 67.8 of 81.9 MPa | meets |
 | H-23 | K-08 | Kerb raiser's inner web, 5,996 | 16 x 23 slot | 81 of 350 MPa, LC8a | 39.8, 20 | 66.5, 16 | 3.1 of 81.9 MPa | meets |
 | H-24 | K-09 | Road raiser's inner web, 5,988 | 16 x 33 slot | 64 of 350 MPa, LC8a | 54.8, 20 | 51.5, 16 | 10.9 of 81.9 MPa | meets |
 | H-25 | Drain | Kerb rail's outer web, 1,855 | 20 | 88 of 350 MPa, LC6 | 25.0, 25 | 20.0, 20, drawbar overlap's fillet | 77.9 of 81.9 MPa, the end plate's field | meets |
