@@ -104,6 +104,8 @@ params:
   wet_x0: rear_x0 + part_t
   # the lift bed (H1, research report 21 section 1): a Lippert HappiJac 42 in kit, its rails on both side walls
   bed_state: 0               # 0: day and travel position (bed up), 1: night position. The cases and the checks use 0
+  step_state: 0              # 0: travel, the steps stowed upright inside their doors, 1: camp, the steps folded out to the ground and their doors open. The cases and the checks use 0
+  entry_door_open_deg: 100   # the entry door's swing at camp, on its front hinges (the walkthrough's). The rear door stands on its stay (data/services.yaml)
   bed_day_h: 1600            # platform underside above the floor by day and in travel (H1: at least 1,600 mm)
   bed_night_h: 805           # platform underside at night: the 730 mm desk top plus 75 mm (report 21 section 2)
   deck_t: 40                 # platform, 40 mm aluminium honeycomb
@@ -441,14 +443,30 @@ items:
     mass: {basis: declared, total_kg: 21, maturity: estimate, source: "https://aussietraveller.com.au/products/caravan-dc-door-with-pleated-blind-right-hand-hinge", note: "Listed shipping mass 21 kg (report 19 R19-22), taken as an estimate"}
     note: Opens outward (VSB1 13.2.1) straight into the wet room (H4). Hinged on its kerb-side edge so it swings away from the outdoor unit's cradle on the road half. A door stay at about 150 degrees keeps it off the extract fan's hood.
   - id: BD-16
-    name: Fold-out steps, Torklift GlowStep Revolution Uprising, four steps with landing gear, one in each doorway
-    material: "Aluminium treads and frame, stainless fittings"
+    name: Fold-out steps, Torklift GlowStep Revolution Uprising, the 24 in five-step A9105 with landing gear, one in each doorway
+    # The model, by step_state: stowed upright inside the doorway behind the closed doors, or folded out to the ground.
+    # Each envelope starts at the door frame's inner face, the inner skin at the entry door and the wet room tray's
+    # 5 mm lip over its 30 mm floor at the rear door (WR-01), and reaches 1,025 mm past the wall's outer face when out.
+    model:
+      name: glowstep_uprising
+      front: "-y"
+      when: 1 - k
+      state: step_state
+      ref: step_state * (1025 + wall_t)
+      wall: wall_t
+      floor: step_state * floor_z
+      sill: floor_z
+      box: [lz_door_x + lz_door_w / 2 - 279, -half_in - step_state * (wall_t + 1025), floor_z * (1 - step_state), 558, 320 + step_state * (1025 + wall_t + 130 - 320), 623 + step_state * (floor_z + 240 - 623)]
+      extras:
+        - {name: glowstep_uprising, front: "+x", when: k, state: step_state, ref: step_state * (1025 + end_wall_t + 5), wall: end_wall_t + 5, floor: step_state * (floor_z + 30), sill: floor_z,
+           box: [in_x1 - 325 + step_state * 190, rear_door_y0 + rear_door_w / 2 - 279, (floor_z + 30) * (1 - step_state), 320 + step_state * (130 + end_wall_t + 5 + 1025 - 320), 558, 623 + step_state * (floor_z + 270 - 623)]}
+    material: "Aluminium treads, links, mount and landing gear, stainless fittings"
     system: body
-    price: {aud_each: 1400, basis: estimate, url: "https://www.torklift.com/products/steps-and-handrails/glowstep-revolution-uprising", date: 2026-11-20, note: "About USD 900 each, converted (research report 19)"}
+    price: {aud_each: 1400, basis: estimate, url: "https://www.torklift.com/products/steps-and-handrails/glowstep-revolution-uprising", date: 2026-11-20, note: "About USD 900 each, converted (research report 19). Torklift lists the five-step A9105 at USD 807.49 before shipping (28 Nov 2026)"}
     for: {k: [0, 1]}
-    point: ["(1 - k) * (lz_door_x + lz_door_w / 2) + k * (in_x1 - 125)", "(1 - k) * (-half_in + 100) + k * (rear_door_y0 + rear_door_w / 2)", floor_z + 500]
-    mass: {basis: declared, unit_kg: 15, maturity: estimate, source: "https://www.torklift.com/products/steps-and-handrails/glowstep-revolution-uprising", note: "About 15 kg each (report 19 R19-23, est.)"}
-    note: Each stows upright inside its door opening, so nothing hangs under the body. The wet room keeps 250 mm clear inside the rear door for it (LA-K6). Take the five-step version if four do not reach 925 mm.
+    point: ["(1 - k) * (lz_door_x + lz_door_w / 2) + k * (in_x1 - 175 + step_state * (body_x1 + 675 - in_x1))", "(1 - k) * (-half_in + 170 - step_state * (half_bw - half_in + 670)) + k * (rear_door_y0 + rear_door_w / 2)", "(1 - step_state) * (floor_z + 400 + 30 * k) + step_state * 450"]
+    mass: {basis: declared, unit_kg: 15, maturity: estimate, source: "https://www.torklift.com/products/steps-and-handrails/glowstep-revolution-uprising", note: "About 15 kg each (report 19 R19-23, est.), at the middle of the step as the model places it"}
+    note: "Torklift's five-step models reach a threshold 886 to 1,076 mm above the ground and the four-step 695 to 886 mm, so at the floor's 925 mm the design takes the five-step (BDY-27). Each stows upright inside its doorway behind the closed doors, 318 mm deep from the door frame and 622 mm tall, so nothing hangs under the body, and its mount bolts to the door frame. At camp it folds out 1,025 mm past the wall to the ground on its landing gear"
   - id: BD-14
     name: Rounded front edges, curved GRP sandwich corner pieces bonded to the panels (150 mm at the roof edge, 250 mm on both front verticals)
     material: "GRP sandwich corner pieces, gelcoat outside, bonded with MS polymer"

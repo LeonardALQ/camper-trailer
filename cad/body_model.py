@@ -3,7 +3,7 @@ the entry door, windows, vents and the mud flaps. Every solid is an envelope at 
 datum DIM-01. Revision C: the home trailer's fixed roof 2,000 mm inside, the wet room door in the rear wall and four windows."""
 from __future__ import annotations
 
-from build123d import Compound
+from build123d import Compound, Pos, Rot, Vector, fillet
 
 from .body import Body
 from .model.prims import box, rgba
@@ -49,15 +49,25 @@ def body_solids(lay) -> list[tuple[str, object, tuple[str, float]]]:
         door = o.get("from") in ("BD-07", "BD-15")
         col = GLASS if glass else ("#b2bec3", 0.5 if door else 0.6)
         name = o["name"].split(",")[0]
-        label = f"{o['from']} {name}, closed" if door else f"{o.get('line') or o['id']} {name}"
+        state = "open" if V.get("step_state", 0) else "closed"
+        label = f"{o['from']} {name}, {state}" if door else f"{o.get('line') or o['id']} {name}"
         return glass, col, label
 
     def fitted(o, hole, front, plain):
         """A window or a door as its product in its cut-out (`hole`, through the wall, `front` its outward normal),
-        anything else as the plain filler."""
+        anything else as the plain filler. At camp (step_state 1) the doors stand open over their steps."""
         glass, col, label = filler(o)
-        if glass or o.get("from") in ("BD-07", "BD-15"):
-            return label, (_window if glass else _door)(Frame(hole, front), label), col
+        if glass:
+            return label, _window(Frame(hole, front), label), col
+        if o.get("from") in ("BD-07", "BD-15"):
+            fr = Frame(hole, front)
+            axis, end = DOOR_HINGES[o["from"]]
+            if axis == "x":
+                hinge_u = 0.0 if fr.uv(hole[0] if end == 0 else hole[3], (hole[1] + hole[4]) / 2)[0] < fr.W / 2 else fr.W
+            else:
+                hinge_u = 0.0 if fr.uv((hole[0] + hole[3]) / 2, hole[1] if end == 0 else hole[4])[0] < fr.W / 2 else fr.W
+            deg = V.get("step_state", 0) * (V["entry_door_open_deg"] if o["from"] == "BD-07" else _rear_stay())
+            return label, _door(fr, label, hinge_u, deg, _tray_w0(lay, hole)), col
         if "service door" in o["name"]:
             return label, _service_door(Frame(hole, front), label), col
         return label, plain, col
@@ -94,6 +104,23 @@ def body_solids(lay) -> list[tuple[str, object, tuple[str, float]]]:
         side = "road" if s > 0 else "kerb"
         out.append((f"{iid} Mud flap, {side} side, 610 x 455 rubber", _mud_flap(lay, xf, s), ("#1c2833", 1.0)))
     return out
+
+
+def _rear_stay() -> float:
+    """The rear door's stay angle (data/services.yaml), where it stands open at camp."""
+    import yaml
+    from .partsdb import DATA
+    return float(yaml.safe_load((DATA / "services.yaml").read_text())["lamps"]["rear_door_stay_deg"])
+
+
+def _tray_w0(lay, hole) -> float:
+    """Where the inner trim ring's sides start above the floor: over the wet room tray's upstands where the tray meets
+    the door's wall, else at the floor."""
+    t = next((b.box for b in lay.blocks if b.id == "WR-01" and b.box), None)
+    if t is None:
+        return 0.0
+    near = t[0] - 1 <= hole[3] and hole[0] <= t[3] + 1 and t[1] - 1 <= hole[4] and hole[1] <= t[4] + 1
+    return t[5] - lay.V["floor_z"] + 10 if near else 0.0
 
 
 def _mud_flap(lay, xf, s):
@@ -147,21 +174,106 @@ def _service_door(fr, label):
         ("lock", fr.cyl_v(W - 50, H / 2, 14, -8, -6), "#566573", 1.0)])
 
 
-def _door(fr, label):
-    """An Aussie Traveller DC door, closed, in its cut-out: the aluminium frame, the composite leaf with its tinted window
-    and pleated blind, the hinges, and the handle outside, 40 mm proud, and inside."""
+# An Aussie Traveller DC door through a 35 mm wall, v from the outer skin inward (the listing gives the 1,750 x 622
+# door, the 90 mm top corners and walls of 25 to 40 mm, the rest is est.): the frame's outer flange 5 mm proud and
+# 30 mm wide, its jamb 22 mm through the wall, the composite leaf 20 mm, the leaf's inner window frame with the
+# blind, and the security screen door flush with the inner skin.
+JAMB, FLANGE, RADIUS = 22.0, 30.0, 90.0
+LEAF_V, BLIND_V, SCREEN_V = (-3.0, 17.0), (17.0, 23.0), (23.0, 35.0)
+WINDOW = (0.50, 175.0, 100.0, 60.0)    # the window's sill as a share of the door's height, its head below the top, its
+#                                        side margins and its corner radius, in mm (est.)
+DOOR_HINGES = {"BD-07": ("x", 0), "BD-15": ("y", 0)}   # the hinge edge: the front edge (least X), the kerb edge (least Y)
+WHITE, BLACK, FRAME_C, BLIND_C, TINT = "#f4f6f6", "#1c2833", "#d5d8dc", "#7f8c8d", "#34495e"
+MOVING = ("door leaf", "tinted window", "pleated blind", "handle, outside", "handle, inside", "hinge leaf",
+          "security door, frame", "security door, mesh", "security door, hinge leaf", "door catch")
+STEEL_C = "#909497"
+
+
+def _top_round(fr, u0, v0, w0, du, dv, dw, r):
+    """A box with its two top edges along v rounded to r, the shape of the door's round top corners."""
+    s = fr.box(u0, v0, w0, du, dv, dw)
+    r = min(r, du / 2 - 0.5, dw - 0.5)
+    if r <= 0.5:
+        return s
+    zc = fr.bx[2] + w0 + dw / 2
+    return fillet([e for e in s.edges().filter_by(fr.axis("v")) if e.center().Z > zc], r)
+
+
+def _ring(fr, band, v0, dv, w0=0.0, r=RADIUS):
+    """A band round the door's opening from w0 up, `band` wide outward (negative: inward) of the cut-out's edge."""
+    W, H = fr.W, fr.H
+    if band > 0:
+        outer, inner = (-band, w0, W + 2 * band, H + band - w0, r + band), (0, w0 - 1, W, H - w0 + 1, r)
+    else:
+        b = -band
+        outer, inner = (0, w0, W, H - w0, r), (b, w0 + b, W - 2 * b, H - w0 - 2 * b, max(r - b, 1.0))
+    o = _top_round(fr, outer[0], v0, outer[1], outer[2], dv, outer[3], outer[4])
+    return o - _top_round(fr, inner[0], v0 - 1, inner[1], inner[2], dv + 2, inner[3], inner[4])
+
+
+def _open(shape, fr, hinge_u, deg):
+    """Swing a piece of the leaf outward by deg about the hinge line, the outer flange's face at the hinge edge."""
+    if not deg:
+        return shape
+    import math
+    a = Vector(*fr.pt(hinge_u, -FLANGE / 6, 0))
+    along = Vector(*fr.pt(fr.W - hinge_u, -FLANGE / 6, 0)) - a
+    out = Vector(*fr.pt(hinge_u, -FLANGE / 6 - 1, 0)) - a
+    turn = along.cross(out).Z
+    return Pos(a.X, a.Y, 0) * Rot(0, 0, math.copysign(deg, turn)) * Pos(-a.X, -a.Y, 0) * shape
+
+
+def _door(fr, label, hinge_u=0.0, open_deg=0.0, ring_w0=0.0):
+    """An Aussie Traveller DC door in its cut-out, as the maker builds it: the aluminium frame with its outer flange,
+    jamb and inner trim ring, the composite leaf with its tinted acrylic window cut through and glazed, the pleated
+    block-out blind pushed up under its cassette at the window's head, the outside handle with its key, three hinges on
+    the hinge edge, and inside the security screen door, a black frame with its stainless mesh, the triple
+    compression lock's handle and its three keeps in the jamb. `hinge_u` is the hinge edge (0 or W), `open_deg` swings
+    the leaves outward and `ring_w0` starts the inner trim ring's sides above a floor tray."""
     W, D, H = fr.W, fr.D, fr.H
-    f = 25.0
-    wz0, wz1 = H * 0.55, H - 110
-    parts = [("door frame", fr.box(0, 0, 0, W, D, H) - fr.box(f, -1, f, W - 2 * f, D + 2, H - 2 * f), "#d5d8dc", 1.0),
-             ("door leaf", fr.box(f + 1, 3, f + 1, W - 2 * f - 2, D - 6, H - 2 * f - 2), "#f4f6f6", 1.0),
-             ("tinted window", fr.box(70, 2, wz0, W - 140, D - 10, wz1 - wz0), "#34495e", 0.7),
-             ("pleated blind", fr.box(70, D - 8, wz0, W - 140, 3, wz1 - wz0), "#ecf0f1", 1.0),
-             ("handle, outside", fr.box(W - 100, -40, H * 0.5 - 60, 28, 44, 120), "#1c2833", 1.0),
-             ("handle, inside", fr.box(W - 100, D - 4, H * 0.5 - 50, 28, 34, 100), "#1c2833", 1.0)]
-    for w in (250.0, H - 350):
-        parts.append(("hinge", fr.box(f - 6, 4, w, 14, D - 8, 90), "#909497", 1.0))
-    return _pieces(label, parts)
+    j = JAMB
+    hs = 1 if hinge_u < W / 2 else -1                     # from the hinge edge toward the handle edge
+    hu = hinge_u + hs * j                                  # the leaf's hinge edge
+    lu = W - hinge_u - hs * (j + 50)                       # the handle's centre, 50 mm in from the leaf's edge
+    wz0, wz1 = H * WINDOW[0], H - WINDOW[1]
+    win = fr.rbox(WINDOW[2], -10, wz0, W - 2 * WINDOW[2], 60, wz1 - wz0, WINDOW[3], "v")
+    leaf = _top_round(fr, j, LEAF_V[0], j, W - 2 * j, LEAF_V[1] - LEAF_V[0], H - 2 * j, RADIUS - j)
+    parts = [("door frame", _ring(fr, FLANGE, -5, 5) + _ring(fr, -j, 0, D), FRAME_C, 1.0),
+             ("inner trim ring", _ring(fr, FLANGE, D, 6, ring_w0), FRAME_C, 1.0),
+             ("door leaf", leaf - win, WHITE, 1.0),
+             ("tinted window", fr.rbox(WINDOW[2] - 10, 4, wz0 - 10, W - 2 * WINDOW[2] + 20, 6, wz1 - wz0 + 20, WINDOW[3] + 10, "v"),
+              TINT, 0.6)]
+    cas = fr.box(WINDOW[2] - 12, BLIND_V[0], wz1 - 8, W - 2 * WINDOW[2] + 24, BLIND_V[1] - BLIND_V[0], 52)
+    pack = fr.box(WINDOW[2], BLIND_V[0], wz1 - 30, W - 2 * WINDOW[2], BLIND_V[1] - BLIND_V[0] - 1, 22)
+    rails = [fr.box(u, BLIND_V[0], wz0, 12, BLIND_V[1] - BLIND_V[0] - 1, wz1 - wz0) for u in (WINDOW[2] - 12, W - WINDOW[2])]
+    parts.append(("pleated blind", cas + pack + rails[0] + rails[1], BLIND_C, 1.0))
+    parts.append(("handle, outside", fr.box(lu - 20, LEAF_V[0] - 6, H * 0.53 - 90, 40, 6, 180)
+                  + fr.box(lu - 13, LEAF_V[0] - 36, H * 0.53 - 60, 26, 30, 110)
+                  + fr.cyl_v(lu, H * 0.53 - 75, 9, LEAF_V[0] - 12, LEAF_V[0] - 6), BLACK, 1.0))
+    for w in (j + 180, H / 2, H - j - 280):                # three hinges on the outside (est.)
+        parts.append(("hinge", fr.box(hinge_u if hs < 0 else hinge_u - FLANGE, -9, w, FLANGE, 4, 100)
+                      + fr.cyl_w(hinge_u, -FLANGE / 6, 7, w, w + 100), BLACK, 1.0))
+        parts.append(("hinge leaf", fr.box(min(hinge_u, hu + hs * 40), -7, w, 40 + j, 4, 100), BLACK, 1.0))
+    # the security screen door, flush with the inner skin, latched to the leaf so the two open together
+    sf = 32.0
+    sv0, sdv = SCREEN_V[0], SCREEN_V[1] - SCREEN_V[0]
+    scr = _top_round(fr, j, sv0, j, W - 2 * j, sdv, H - 2 * j, RADIUS - j)
+    inner = _top_round(fr, j + sf, sv0 - 1, j + sf, W - 2 * (j + sf), sdv + 2, H - 2 * (j + sf), RADIUS - j - sf)
+    rail = fr.box(j, sv0, H * 0.47, W - 2 * j, sdv, 40)
+    mesh = _top_round(fr, j + sf - 2, 28, j + sf - 2, W - 2 * (j + sf) + 4, 2, H - 2 * (j + sf) + 4, RADIUS - j - sf + 2)
+    parts.append(("security door, frame", scr - inner + rail, BLACK, 1.0))
+    parts.append(("security door, mesh", mesh - rail, "#4d5656", 0.45))
+    su = W - hinge_u - hs * (j + sf / 2)                   # the handle edge's stile
+    parts.append(("door catch", fr.box(su - 12, BLIND_V[0], H * 0.3, 24, BLIND_V[1] - BLIND_V[0], 40), BLACK, 1.0))
+    parts.append(("handle, inside", fr.box(su - 14, D, H * 0.53 - 80, 28, 8, 170)
+                  + fr.box(su - 10, D + 8, H * 0.53 - 20, 20, 30, 16) + fr.box(su - 10, D + 30, H * 0.53 - 20, 20, 8, 100),
+                  BLACK, 1.0))
+    ku = W - j if hs > 0 else j - 18                       # the triple compression lock's keeps on the jamb's inner edge
+    for w in (j + 300, H / 2, H - j - 300):
+        parts.append(("lock keep", fr.box(ku, D, w - 30, 18, 3, 60), STEEL_C, 1.0))
+        parts.append(("security door, hinge leaf", fr.box(min(hinge_u + hs * 2, hu + hs * 30), SCREEN_V[1] - 3, w, j + 28, 3, 90),
+                      BLACK, 1.0))
+    return _pieces(label, [(n, _open(s, fr, hinge_u, open_deg) if n in MOVING else s, c, a) for n, s, c, a in parts])
 
 
 BODY_IDS = ("BD-01", "BD-02", "BD-03", "BD-04", "BD-07", "BD-15", "BD-17", "WN-01", "WN-02", "WN-03", "WN-04")   # blocks the body solids replace

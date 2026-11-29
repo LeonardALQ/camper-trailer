@@ -7,8 +7,8 @@ least W_MIN wide both ways and A_MIN in area, not a point or an edge. Where soli
 else a deep overlap is two parts in one space, and it holds nothing.
 
 1. Every solid connects through these joints to the ground, through the tyres, the jockey wheel or the corner steadies.
-   In travel the jockey and the steadies are wound up, so the tyres hold the trailer. The Body page's three models
-   show the body off its chassis, so their root is the floor panel BD-01, which stands on the bearer strips on the
+   In travel the jockey and the steadies are wound up, so the tyres hold the trailer. The Body page's three models,
+   and its day model at camp with the steps out, show the body off its chassis, so their root is the floor panel BD-01, which stands on the bearer strips on the
    raisers and outriggers in the trailer model, where the same test reaches it from the tyres. The chassis page's
    model is the frame and its fittings, rooted on the two main rails.
 2. Every line in each model stands on another line, its underside on the other's top over an area, or is held by a
@@ -34,7 +34,8 @@ EPS = 0.01      # mm: rounding in the measured widths
 EMBEDS = ("welded", "bonded", "let in", "looped")   # a looped strap or a hook runs through what holds it
 FIXINGS = ("screwed", "bolted", "riveted", "clamped", "hooked", "seated") + EMBEDS
 ROOTS = ("RG-02", "DB-05", "CH-B01")           # tyres, jockey wheel, corner steadies: they stand on the ground
-MODELS = ("trailer", "body", "body-inside", "body-inside-night", "chassis")
+# the Body page's day model also at camp (step_state 1), the doors open and the steps folded out to the ground
+MODELS = ("trailer", "body", "body-inside", "body-inside-night", "body-inside-camp", "chassis")
 
 
 # ------------------------------------------------------------------ the models
@@ -46,7 +47,7 @@ def _layouts():
     tr = Trailer(Project(), ute=False)
     rep = ROOT / "build" / "trailer" / "trailer.json"
     over = json.loads(rep.read_text())["solved"]["overrides"] if rep.exists() else {}
-    return tr.layout(**over), tr.layout(**{**over, "bed_state": 1})
+    return tr.layout(**over), tr.layout(**{**over, "bed_state": 1}), tr.layout(**{**over, "step_state": 1})
 
 
 @functools.lru_cache(maxsize=None)
@@ -59,12 +60,12 @@ def _trailer_model():
 def model_tree(name: str) -> Compound:
     """The model as the build writes it: the trailer, the Body page's three and the chassis page's frame."""
     from cad.trailer_model import body_models, chassis_compound
-    day, night = _layouts()
+    day, night, camp = _layouts()
     if name == "trailer":
         return _trailer_model().compound()
     if name == "chassis":
         return chassis_compound(_trailer_model())
-    return body_models(day, night)[name]
+    return body_models(day, night, camp)[name]
 
 
 def _leaves(shape, path=()):

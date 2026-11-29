@@ -103,22 +103,53 @@ def desk(fr, V, sp, b):
     return out
 
 
+# The Cafe Chair's sling seen from the side, (v, w) from the seat's front edge to the back's top: it hangs from the
+# front poles' tips, sags where it is sat on and runs up to the back poles' tips (Helinox's photos, est.). The seat is
+# 400 mm up at its lowest (Helinox lists a 40 cm seat height).
+SLING = [(40, 440), (100, 421), (170, 407), (240, 400), (300, 402), (350, 414), (392, 446), (425, 510), (450, 595),
+         (466, 685), (476, 770), (480, 832)]
+HUB = (252.0, 290.0)    # each side's moulded hub, v and w (est.)
+
+
+def _sling(fr, pts, t, u0, u1):
+    """A sheet of fabric t thick along the side-view polyline pts, (v, w), spread across from u0 to u1."""
+    up, down = [], []
+    for i, (v, w) in enumerate(pts):
+        a, b = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]
+        dv, dw = b[0] - a[0], b[1] - a[1]
+        n = (dv * dv + dw * dw) ** 0.5
+        nv, nw = -dw / n * t / 2, dv / n * t / 2
+        up.append((v + nv, w + nw))
+        down.append((v - nv, w - nw))
+    return fr.prism_vw(up + down[::-1], u0, u1)
+
+
 @product("helinox_cafe")
 def chairs(fr, V, sp, b):
-    """Helinox Cafe Chair, 560 wide, 505 deep and 850 high assembled (Helinox): the aluminium pole frame on four feet
-    and the polyester seat and back. `count` chairs stand side by side across the envelope."""
+    """Helinox Cafe Chair, 560 wide, 505 deep and 850 high assembled (Helinox): on each side a moulded hub from which
+    two aluminium leg poles run down to rubber feet and two poles run up, the front pair to the seat's front corners
+    and the rear pair to the back's top corners, with the polyester sling hung between their tips in reinforced
+    corner pockets, sagging into the seat and running up into the back. `count` chairs stand side by side."""
     n = int(sp.get("count", 1))
-    W, D, H = fr.W, fr.D, fr.H
+    W, D = fr.W, fr.D
     cw = 560.0
     gap = (W - n * cw) / max(n - 1, 1)
-    seat = 450.0
     out = []
     for k in range(n):
         u0 = k * (cw + gap)
-        for u in (u0 + 40, u0 + cw - 40):
-            for v, top in ((40.0, seat), (D - 40, H)):
-                out.append(("foot", fr.cyl_w(u, v, 14, 0, 6), BLACK, 1.0))
-                out.append(("frame pole", fr.cyl_w(u, v, 8, 0, top), GREY, 1.0))
-        out.append(("seat", fr.box(u0 + 25, 25, seat - 30, cw - 50, D - 50, 30), FABRIC, 1.0))
-        out.append(("back", fr.box(u0 + 25, D - 50, seat + 80, cw - 50, 20, H - seat - 100), FABRIC, 1.0))
+        for side in (1, -1):
+            uh = u0 + (70 if side > 0 else cw - 70)          # the hub, inboard of the wider base
+            uf = u0 + (30 if side > 0 else cw - 30)          # the feet, at the base's corners
+            us = u0 + (45 if side > 0 else cw - 45)          # the seat's front corners
+            ub = u0 + (60 if side > 0 else cw - 60)          # the back's top corners
+            hub = (uh, HUB[0], HUB[1])
+            out.append(("hub", fr.cyl_u(HUB[0], HUB[1], 22, uh - 22, uh + 22), DARK, 1.0))
+            for v in (30.0, D - 30):
+                out.append(("foot", fr.cyl_w(uf, v, 15, 0, 10), BLACK, 1.0))
+                out.append(("frame pole", fr.cyl(hub, (uf, v, 8), 9.5), GREY, 1.0))
+            for tip in ((us, *SLING[0]), (ub, *SLING[-1])):
+                out.append(("frame pole", fr.cyl(hub, tip, 8.5), GREY, 1.0))
+                out.append(("corner pocket", fr.box(tip[0] - 13, tip[1] - 13, tip[2] - 13, 26, 26, 26), FABRIC, 1.0))
+        out.append(("seat", _sling(fr, SLING[:6], 4.0, u0 + 50, u0 + cw - 50), FABRIC, 1.0))
+        out.append(("back", _sling(fr, SLING[5:], 4.0, u0 + 50, u0 + cw - 50), FABRIC, 1.0))
     return out
